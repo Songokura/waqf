@@ -1,127 +1,84 @@
 const IMG={mosque:'photo-1564769625905-50e93615e769',mosque2:'photo-1542816417-0983c9c9ad53',kids:'photo-1488521787991-ed7bbaae773c',quran:'img/quran-project.jpg',school:'photo-1503676260728-1c00da094a0b',hands:'photo-1532629345422-7515f3d16bb6',help:'photo-1593113598332-cd288d649433',water:'img/water.webp',team:'photo-1559027615-cd4628902d4a',volunteer:'photo-1469571486292-0ba58a3f068b',books:'img/book-light.webp',biz:'photo-1521791136064-7986c2920216',report:'photo-1554224155-6726b3ff858f',mic:'photo-1590602847861-f357a9332bbc',steppe:'photo-1500382017468-9049fed747ef',lamp:'photo-1519817650390-64a93db51149',city:'photo-1519817650390-64a93db51149',vr:'photo-1593508512255-86ab42a8e620',watch:'photo-1523275335684-37898b6baf30',meat:'img/meat.webp',led:'',phone:'photo-1512941937669-90a1b58e7e9c',shop:'photo-1604719312566-8912e9227c6a',clothes:'photo-1445205170230-053b83016050',game:'photo-1503454537195-1dcabb73ffb9',forum:'photo-1540575467063-178a50c2df87',bottle:'photo-1548839140-29a749e1cf4d',prayer:'img/namaz-real.webp',namaz2:'img/namaz-road.webp',namaz3:'img/namaz-side.webp',bookdark:'img/book-dark.webp',bookcover:'img/book-cover.webp',bookevent:'img/waqf-book.jpg',waqfnama:'img/hero-waqfnama.jpg',cert:'img/quran-cert.jpg'};
-const img=(k,w=800)=>!IMG[k]?'':`<img src="${IMG[k].startsWith('img/')?IMG[k]:'https://images.unsplash.com/'+IMG[k]+'?w='+w+'&q=80'}" alt="" loading="lazy" onerror="this.remove()">`;
+const D=window.WAQF||{},C=n=>(D.items&&D.items[n])||[],S=D.settings||{};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=v=>{v=String(v||'').trim();return /^(https?:\/\/|\/(?!\/)|#)/i.test(v)?v:''};
+const digits=v=>String(v||'').replace(/\D/g,'').replace(/^8(?=\d{10}$)/,'7'),telOf=v=>'+'+digits(v),TEL=telOf(S.phone),WA=digits(S.whatsapp||S.phone);
+const SOC=[['Instagram','IG',url(S.instagram)],['YouTube','YT',url(S.youtube)],['Telegram','TG',url(S.telegram)],['Facebook','FB',url(S.facebook)],['TikTok','TT',url(S.tiktok)]].filter(x=>x[2]);
+/* сурет: IMG кілті немесе толық мекенжай */
+const src0=(v,w)=>{v=IMG[v]||v||'';if(v.startsWith('photo-'))v='https://images.unsplash.com/'+v+'?w=1200&q=80';if(v.startsWith('img/'))v='/'+v;return v.startsWith('https://images.unsplash.com/')?v.replace(/w=\d+/,'w='+w):url(v)};
+const big=v=>src0(v,1800);
+const img=(k,w=800)=>{const s=src0(k,w);return s?`<img src="${esc(s)}" alt="" loading="lazy" onerror="this.remove()">`:''};
+const demoNote=(n,t)=>C(n).some(x=>x.demo)?`<p class="note" style="margin-top:12px">${t}</p>`:'';
+function copyTxt(t){const ok=()=>toast('Көшірілді');if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>toast(t));else toast(t)}
 const fmt=n=>(+n).toLocaleString('ru-RU')+' ₸';
 const $=id=>document.getElementById(id);
 const ul=(a,two)=>`<ul class="lst${two?' two':''}">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const SLOGAN=`<div class="slogan">Уақып – ұрпаққа аманат, ақыретке азық, <b>сарқылмас сауап!</b></div>`;
 
 /* ---------- data ---------- */
-const TYPES=[
- ['Ақшалай уақып','💰','Негізгі қаражат сақталып, табысы қайырымдылыққа жұмсалады.','quran',10000],
- ['Жалпы садақа','🤲','Қор ең қажет уақып жобасына бағыттайды.','hands',5000],
- ['Қазақ Құран баспасы','📖','1 Құран – 5 500 ₸. Мешіттер мен медреселерге Құран Кәрім.','quran',5500],
- ['NAMAZKHANA.KZ','🕌','Күре жолдар бойында намазханалар ашу.','mosque',20000],
- ['WAQF AQUA POINT','💧','Халықты таза ауызсумен қамтамасыз ету.','water',10000],
- ['Мүфтият орта мектебі','🏫','Рухани құндылыққа негізделген сапалы білім.','school',25000],
- ['Діни уақып','🌙','Мешіт, медресе және діни білім беру.','mosque2',10000],
- ['Қайырымдылық уақыбы','🤝','Мұқтаж отбасылар мен қоғам игілігіне.','help',5000],
- ['Мешіт соғуға','🕌','Жаңа мешіттердің құрылысына үлес.','mosque2',10000],
- ['Көпір салуға','🌉','Ел игілігіне қызмет ететін көпірлер салу.','steppe',10000],
- ['Ауызашар','🍽','Ораза ұстаушыларға ауызашар беру.','help',3000],
- ['Ас-Сығанақи институты','🎓','Ас-Сығанақи институтын қолдау.','school',10000],
- ['Көшет егуге','🌱','Ағаш көшеттерін егу – жалғасатын сауап.','steppe',2000],
- ['Демеушілік көмек','💚','Қордың жобаларына демеушілік көмек.','hands',10000],
-];
-const PROJ=[
- ['KAZ & ZAM','Кәсіптік уақып','bottle','Ауызсу өндірісін дамытуға және тұрақты қайырымдылық көзін қалыптастыруға бағытталған жоба. Жобаның мақсаты – сапалы ауызсу өнімдерін өндіру мен сату арқылы уақыптың қаржылық мүмкіндіктерін кеңейту.'],
- ['WAQF AQUA POINT','Әлеуметтік','water','Халықты таза ауызсумен қамтамасыз етуге арналған заманауи су тарату құрылғылары жобасы. Ауызсудың қолжетімділігін арттыру және су арқылы қайырымдылық мәдениетін дамыту көзделеді.'],
- ['Қазақ Құран баспасы','Рухани-ағартушылық','quran','Қазақстанда Құран Кәрімді басып шығару ісін дамытуға бағытталған жоба. Құран басылымдарын елімізде әзірлеу, мешіттер мен медреселерді Құран Кәріммен қамтамасыз ету және отандық діни баспа мәдениетін қалыптастыру жобаның негізгі мақсаты болып табылады.'],
- ['Уақыпнама','Кәсіпкерлерге','waqfnama','Кәсіпкерлердің таза табысының белгілі бір үлесін немесе келісілген тұрақты қаражат мөлшерін қайырымдылыққа бағыттауға арналған жоба. Адал кәсіп пен жомарттықты ұштастырып, тұрақты қайырымдылық жасайтын кәсіпкерлер қауымдастығын қалыптастыруды көздейді.'],
- ['WAQF VR 360°','Рухани-ағартушылық','vr','Ислам тарихын виртуалды шынайылық технологиясы арқылы таныстыруға арналған рухани-ағартушылық жоба. Арнайы VR көзілдіріктері арқылы тарихи мекендермен, ислам өркениетімен және қасиетті орындармен танысуға мүмкіндік береді.'],
- ['IHSAN қолсағаты','Кәсіптік уақып','watch','Ұлттық және рухани құндылықтарды дәріптейтін қордың брендтік өнімі. Қолсағат сатылымы арқылы уақып жобаларына қаржылық қолдау көрсету және отандық брендті дамыту көзделеді.'],
- ['Қасапхана','Кәсіптік уақып','meat','Адал ет өнімдерін дайындау және өткізу арқылы тұрақты табыс көзін қалыптастыруға бағытталған кәсіптік уақып жобасы. Жоба шариғат талаптарына сай қызмет көрсетуге және қайырымдылық бастамаларын қаржыландыруға негізделеді.'],
- ['«Алтын сақа»','Рухани-ағартушылық','game','Балалар мен жасөспірімдер арасында ұлттық құндылықтарды дәріптеуге арналған танымдық ойын. Жоба қазақ халқының ұлттық ойын мәдениетін жаңғыртуға, балалардың ойлау қабілетін дамытуға және ұлттық тәрбие беруге бағытталған.'],
- ['ISLAM QUIZ','Рухани-ағартушылық','phone','Ислам діні бойынша білімді арттыруға арналған интеллектуалды мобильді қосымша. Пайдаланушылардың діни сауаттылығын жетілдіруге және ислам ілімін заманауи технологиялар арқылы меңгеруіне мүмкіндік береді.'],
- ['WAQF LED','Кәсіптік уақып','led','Заманауи жарықдиодты жарнама экрандарын орнату және пайдалану арқылы тұрақты табыс көзін қалыптастыруға бағытталған кәсіптік уақып жобасы. Жобадан түсетін табыстың келісілген бөлігі қордың жарғылық мақсаттарына жұмсалады.'],
- ['NAMAZKHANA.KZ','Әлеуметтік','prayer','Жолаушыларға және азаматтарға құлшылық жасауға қолайлы жағдай қалыптастыру мақсатында намазханалар ашуға бағытталған жоба. Еліміздің түрлі аймақтарында, соның ішінде күре жолдар бойында намаз оқу орындарын ұйымдастыруды көздейді.'],
- ['Мүфтият орта мектебі','Білім беру','school','Ұлттық және рухани құндылықтарға негізделген сапалы білім беру мекемесін құруға бағытталған стратегиялық жоба. Уақып тетіктері арқылы білім беру саласын қолдау және келешек ұрпақтың жан-жақты дамуына жағдай жасау көзделеді.'],
- ['SAUAP','Кәсіптік уақып','shop','Сауда қызметі арқылы тұрақты табыс қалыптастыруға бағытталған кәсіптік уақып жобасы. Жобаның негізгі мақсаты – кәсіпкерлік қызметтен түсетін табысты қайырымдылық пен қордың жарғылық мақсаттарына бағыттау.'],
- ['«Уақып анықтамалығы»','Білім беру','books','Уақып ілімін ғылыми тұрғыдан зерттеуге, жүйелеуге және қазақ тілінде кеңінен таныстыруға арналған ғылыми-ағартушылық жоба. Кітапта уақыптың шариғи негіздері, түрлері, шарттары, басқару тәртібі, ислам өркениетіндегі және қазақ даласындағы тарихи тәжірибесі қамтылған.'],
- ['Ұлттық және діни киімдер','Кәсіптік уақып','clothes','Ұлттық киім үлгілері мен дін қызметкерлеріне арналған киімдер әзірлеуге бағытталған жоба. Ұлттық болмысты, діни құндылықтарды дәріптеу және өнімдерді өткізу арқылы уақыптың тұрақты табыс көздерін кеңейту көзделеді.'],
-];
-const MEDIA=[
- {id:1,type:'Жаңалық',t:'Астанада «Ұлы даладағы уақыптың орны» атты ІІ республикалық форум өтті',d:'2026',im:'forum'},
- {id:2,type:'Мақала',t:'«Уақып анықтамалығы» кітабы жарық көрді',d:'2026',im:'bookevent'},
- {id:3,type:'Видеоподкаст',t:'Уақып – сарқылмас сауап: кәсіпкерлермен сұхбат',d:'2026',im:'mic'},
- {id:4,type:'Жаңалық',t:'Кәсіпкерлерге «Уақыпнама» тақтайшалары табысталды',d:'2026',im:'waqfnama'},
- {id:5,type:'Мақала',t:'Қазақ даласындағы уақып тарихы',d:'2026',im:'steppe'},
- {id:6,type:'Жаңалық',t:'Алматыда «Уақып – сарқылмас сауап» атты І республикалық форум өтті',d:'2025',im:'forum'},
- {id:7,type:'Видеоподкаст',t:'Жария садақа: сауабы үзілмейтін амал',d:'2026',im:'lamp'},
- {id:8,type:'Мақала',t:'Ақшалай уақып дегеніміз не?',d:'2026',im:'quran'},
-];
-const REG_OLD=[['Астана',47,22],['Алматы',62,74],['Шымкент',47,82],['Абай',73,40],['Ақмола',47,30],['Ақтөбе',22,42],['Алматы обл.',66,68],['Атырау',12,54],['Батыс Қазақстан',11,36],['Жамбыл',53,76],['Жетісу',73,62],['Қарағанды',55,46],['Қостанай',32,28],['Қызылорда',33,68],['Маңғыстау',13,72],['Павлодар',62,26],['Солтүстік Қазақстан',42,18],['Түркістан',42,78],['Ұлытау',40,52],['Шығыс Қазақстан',84,38]];
+const TYPES=C('directions').map(t=>[t.title,t.icon,t.text]);
+const PROJ=C('projects');
+const MEDIA=C('posts');
+const KIND={news:{one:'Жаңалық',many:'Жаңалықтар',path:'/news/',text:'Қордың қызметіне қатысты соңғы жаңалықтар, өңірлік іс-шаралар және жаңа жобалар.'},
+ article:{one:'Мақала',many:'Мақалалар',path:'/articles/',text:'Уақып ілімі, ислам өркениеті және қазақ даласындағы уақып тарихы туралы танымдық еңбектер.'},
+ podcast:{one:'Видеоподкаст',many:'Бейнематериалдар мен подкаст',path:'/podcasts/',text:'Дін ғалымдарымен, кәсіпкерлермен және қоғам қайраткерлерімен сұхбаттар, танымдық бағдарламалар.'}};
+const MSIDE=[['Барлық материалдар','/media/'],['Жаңалықтар','/news/'],['Мақалалар','/articles/'],['Бейнематериалдар мен подкаст','/podcasts/'],['Фото және бейнегалерея','/media/#b-gallery']];
+const MON=['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'];
+const dateKk=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?`${+m[3]} ${MON[m[2]-1]} ${m[1]}`:esc(d||'')};
 const REG=[['Астана қаласы',71.45,51.17],['Алматы қаласы',76.9,43.25],['Шымкент қаласы',69.6,42.32],['Абай облысы',80.23,50.41],['Ақмола облысы',69.39,53.28],['Ақтөбе облысы',57.17,50.28],['Алматы облысы',77.1,43.87],['Атырау облысы',51.92,47.1],['Батыс Қазақстан облысы',51.37,51.23],['Жамбыл облысы',71.37,42.9],['Жетісу облысы',78.37,45.02],['Қарағанды облысы',73.1,49.8],['Қостанай облысы',63.62,53.21],['Қызылорда облысы',65.5,44.85],['Маңғыстау облысы',51.2,43.65],['Павлодар облысы',76.95,52.29],['Солтүстік Қазақстан облысы',69.15,54.87],['Түркістан облысы',68.25,43.3],['Ұлытау облысы',67.71,47.8],['Шығыс Қазақстан облысы',82.61,49.95]];
-const SLIDES=[
- {tag:'Уақыпнама',t:'Адал кәсіп – тұрақты игіліктің бастауы',p:'Кәсібіңізден түсетін табыстың бір үлесін ай сайын қорға аударып, «Уақыпнама» тақтайшасының иесі болыңыз.',src:'img/hero-waqfnama.jpg',a:['#waqfnama','Уақыпнамаға қосылу']},
- {tag:'Жоба',t:'Қазақ Құран баспасы',p:'Құран Кәрімді елімізде басып шығару, мешіттер мен медреселерді Құран Кәріммен қамтамасыз ету.',src:'img/hero-quran.jpg',cls:'navy',a:['#projects','Барлық жобалар']},
- {tag:'Уақып',t:'Уақып – ұрпаққа аманат, ақыретке азық, сарқылмас сауап!',p:'Мүліктің негізгі болмысын сақтай отырып, оның пайдасын Алла разылығы үшін ізгі мақсаттарға арнаңыз.',src:'img/book-dark.webp',a:['#waqf','Уақып дегеніміз не?']},
- {tag:'Жоба',t:'NAMAZKHANA.KZ',p:'Еліміздің түрлі аймақтарында, соның ішінде күре жолдар бойында жолаушыларға арналған намазханалар.',src:'img/namaz-side.webp',a:['#projects','Барлық жобалар']},
-];
-
+const SLIDES=C('banners');
 /* ---------- cart ---------- */
-let cart=[];
+let cart=[];try{cart=JSON.parse(localStorage.getItem('waqf_cart'))||[]}catch(e){}
+if(!Array.isArray(cart))cart=[];cart=cart.filter(c=>c&&c.name&&+c.amt>0);
 function addCart(name,amt,quiet){amt=+amt;if(!amt||amt<100)return toast('Соманы енгізіңіз (кемінде 100 ₸)');const ex=cart.find(c=>c.name==name&&PRICE[name]);if(ex){ex.qty++;ex.amt+=amt}else cart.push({name,amt,qty:1});renderCart();if(!quiet)toast(`«${name}» себетке қосылды - ${fmt(amt)}`)}
-function renderCart(){$('cartCount').textContent=cart.length;
- $('items').innerHTML=cart.length?cart.map((c,i)=>`<div class="item"><div><b>${c.name}${c.qty>1?' × '+c.qty:''}</b><small>${fmt(c.amt)}</small></div><button onclick="cart.splice(${i},1);renderCart()">✕</button></div>`).join(''):'<div class="empty">🧺<br>Себет бос</div>';
+function renderCart(){try{localStorage.setItem('waqf_cart',JSON.stringify(cart))}catch(e){}
+ $('cartCount').textContent=cart.length;
+ $('items').innerHTML=cart.length?cart.map((c,i)=>`<div class="item"><div><b>${esc(c.name)}${c.qty>1?' × '+c.qty:''}</b><small>${fmt(c.amt)}</small></div><button onclick="cart.splice(${i},1);renderCart()">✕</button></div>`).join(''):'<div class="empty">🧺<br>Себет бос</div>';
  $('total').textContent=fmt(cart.reduce((s,c)=>s+c.amt,0))}
 function openCart(){$('drawer').classList.add('on');$('ov').classList.add('on')}
 function closeCart(){$('drawer').classList.remove('on');$('ov').classList.remove('on')}
 $('cartBtn').onclick=openCart;$('closeCart').onclick=closeCart;$('ov').onclick=closeCart;
 
 /* ---------- home ---------- */
-$('hero').innerHTML=SLIDES.map((s,i)=>`<div class="slide${i?'':' on'}${s.cls?' '+s.cls:''}"><div class="bg ph">${s.src?`<img class="hbg" src="${s.src}" alt="">`:img(s.im,1800)}</div><div class="wrap"><span class="tag">${s.tag}</span><h1>${s.t}</h1><p>${s.p}</p><div class="ctas"><a href="#donate" class="btn btn-gold">♥ Үлес қосу</a><a href="${s.a[0]}" class="btn btn-ghost">${s.a[1]}</a></div></div></div>`).join('')+
+$('hero').innerHTML=SLIDES.map((s,i)=>`<div class="slide${i?'':' on'}${s.navy?' navy':''}"><div class="bg ph">${s.image?`<img class="hbg" src="${esc(big(s.image))}" alt=""${i?' loading="lazy"':' fetchpriority="high"'}>`:''}</div><div class="wrap"><span class="tag">${esc(s.tag)}</span><h1>${esc(s.title)}</h1><p>${esc(s.text)}</p><div class="ctas"><a href="/donate/" class="btn btn-gold">♥ Үлес қосу</a>${url(s.link)&&s.link_text?`<a href="${esc(url(s.link))}" class="btn btn-ghost">${esc(s.link_text)}</a>`:''}</div></div></div>`).join('')+
  `<div class="s-nav"><div class="s-dots">${SLIDES.map((_,i)=>`<i data-i="${i}"${i?'':' class="on"'}></i>`).join('')}</div><button id="sPrev">←</button><button id="sNext">→</button></div>`;
-let si=0,st;function go(n){const sl=document.querySelectorAll('.slide'),d=document.querySelectorAll('.s-dots i');si=(n+sl.length)%sl.length;sl.forEach((s,i)=>s.classList.toggle('on',i==si));d.forEach((s,i)=>s.classList.toggle('on',i==si));clearInterval(st);st=setInterval(()=>go(si+1),6000)}
+let si=0,st;function go(n){const sl=document.querySelectorAll('.slide'),d=document.querySelectorAll('.s-dots i');if(!sl.length)return;si=(n+sl.length)%sl.length;sl.forEach((s,i)=>s.classList.toggle('on',i==si));d.forEach((s,i)=>s.classList.toggle('on',i==si));clearInterval(st);if(sl.length>1)st=setInterval(()=>go(si+1),6000)}
 $('sPrev').onclick=()=>go(si-1);$('sNext').onclick=()=>go(si+1);document.querySelector('.s-dots').onclick=e=>e.target.dataset.i&&go(+e.target.dataset.i);go(0);
 
-$('qType').innerHTML=TYPES.map(t=>`<option>${t[0]}</option>`).join('');
+$('qType').innerHTML=TYPES.map(t=>`<option>${esc(t[0])}</option>`).join('');
 $('qChips').onclick=e=>{if(e.target.tagName!='BUTTON')return;[...$('qChips').children].forEach(b=>b.classList.toggle('on',b==e.target));$('qAmt').value=e.target.textContent.replace(/\s/g,'')};
 function quickAdd(pay){addCart($('qType').value,$('qAmt').value,pay);if(pay&&cart.length)checkout()}
 
-if($('dgrid'))$('dgrid').innerHTML=TYPES.map((t,i)=>`<div class="dcard"><div class="img ph">${img(t[3],600)}<span class="ic">${t[1]}</span></div><div class="body"><h3>${t[0]}</h3><p>${t[2]}</p><div class="add"><input type="number" value="${t[4]}" id="da${i}"><span>₸</span><button title="Себетке қосу" onclick="addCart('${t[0]}',$('da${i}').value)">🧺</button></div></div></div>`).join('');
 
-const PRICE={'WAQF AQUA POINT':1500000,'Қазақ Құран баспасы':5500,'IHSAN қолсағаты':70000,'«Алтын сақа»':5000,'NAMAZKHANA.KZ':7000000,'«Уақып анықтамалығы»':5000};
-const PNOTE={'Қазақ Құран баспасы':'1 Құран','IHSAN қолсағаты':'1 сағат','«Алтын сақа»':'1 ойын','«Уақып анықтамалығы»':'1 кітап','WAQF AQUA POINT':'1 су нүктесі','NAMAZKHANA.KZ':'1 намазхана'};
-const priceTag=n=>PRICE[n]?`<div class="price"><span>${PNOTE[n]}</span><b>${fmt(PRICE[n])}</b></div>`:'';
-const short=t=>t.split('. ')[0]+'.';
-const ALB={'NAMAZKHANA.KZ':['prayer','namaz3','namaz2'],'«Уақып анықтамалығы»':['books','bookdark','bookevent','bookcover'],'Қазақ Құран баспасы':['quran','cert'],'Уақыпнама':['waqfnama']};
-const albBtn=n=>ALB[n]&&ALB[n].length>1?`<button class="alb-b" type="button" onclick="albModal('${n}')" aria-label="${n}: фото (${ALB[n].length})">▦ ${ALB[n].length} фото</button>`:'';
-function albModal(n){const a=ALB[n];let k=0;const src=x=>IMG[x];modal(`<h2>${n}</h2><div class="alb"><img id="albI" src="${src(a[0])}" alt="${n}"><button class="alb-n p" type="button" aria-label="Алдыңғы">←</button><button class="alb-n n" type="button" aria-label="Келесі">→</button></div><div class="alb-t">${a.map((x,i)=>`<button type="button" data-i="${i}"${i?'':' class="on"'}><img src="${src(x)}" alt="" loading="lazy"></button>`).join('')}</div>`);
- const go=i=>{k=(i+a.length)%a.length;$('albI').src=src(a[k]);document.querySelectorAll('.alb-t button').forEach((b,j)=>b.classList.toggle('on',j==k))};
- document.querySelector('.alb-n.p').onclick=()=>go(k-1);document.querySelector('.alb-n.n').onclick=()=>go(k+1);
- document.querySelectorAll('.alb-t button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
-const projCard=(p,i,big)=>`<div class="camp${big?' big':''}"><div class="img ph">${img(p[2],big?1200:700)}<span class="badge">${p[1]}</span>${albBtn(p[0])}</div><div class="body"><h3>${p[0]}</h3><p>${short(p[3])}</p>${priceTag(p[0])}<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="#projects" class="btn btn-line" style="padding:9px 16px">Толығырақ</a>${PRICE[p[0]]?`<button class="btn btn-green" style="padding:9px 16px" onclick="addCart('${p[0]}',${PRICE[p[0]]})">♥ Қолдау</button>`:''}</div></div></div>`;
-$('homeCamps').innerHTML=[2,1,10,11,4].map((k,i)=>projCard(PROJ[k],k,i==0)).join('');
-
+const PRICE=Object.fromEntries(PROJ.filter(p=>+p.price).map(p=>[p.title,+p.price]));
+const priceTag=p=>+p.price?`<div class="price"><span>${esc(p.price_note||'')}</span><b>${fmt(p.price)}</b></div>`:'';
+const short=t=>{t=String(t||'');return t.includes('. ')?t.split('. ')[0]+'.':t};
+const addBtn=(n,a,label,cls)=>`<button type="button" class="${cls}" data-add="${esc(n)}" data-amt="${+a||10000}">${label}</button>`;
+const albBtn=p=>(p.gallery||[]).length>1?`<button class="alb-b" type="button" data-alb="${p.id}" aria-label="${esc(p.title)}: фото (${p.gallery.length})">▦ ${p.gallery.length} фото</button>`:'';
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a)return addCart(a.dataset.add,a.dataset.amt);const c=e.target.closest('[data-copy]');if(c)return copyTxt(c.dataset.copy);const g=e.target.closest('[data-alb]');if(g){const p=PROJ.find(x=>x.id==g.dataset.alb);if(p)album(p.title,p.gallery)}});
+function album(title,a,start=0){if(!a.length)return;let k=0;const src=v=>esc(big(v));modal(`<h2>${esc(title)}</h2><div class="alb"><img id="albI" src="${src(a[start])}" alt="${esc(title)}">${a.length>1?'<button class="alb-n p" type="button" aria-label="Алдыңғы">←</button><button class="alb-n n" type="button" aria-label="Келесі">→</button>':''}</div>${a.length>1?`<div class="alb-t">${a.map((x,i)=>`<button type="button" data-i="${i}">${img(x,200)}</button>`).join('')}</div>`:''}`);
+ const go=i=>{k=(i+a.length)%a.length;$('albI').src=big(a[k]);document.querySelectorAll('.alb-t button').forEach((b,j)=>b.classList.toggle('on',j==k))};go(start);
+ if(a.length>1){document.querySelector('.alb-n.p').onclick=()=>go(k-1);document.querySelector('.alb-n.n').onclick=()=>go(k+1);
+ document.querySelectorAll('.alb-t button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}}
+const projCard=(p,big)=>`<div class="camp${big?' big':''}"><div class="img ph">${img(p.cover,big?1200:700)}<span class="badge">${esc(p.category)}</span>${albBtn(p)}</div><div class="body"><h3>${esc(p.title)}</h3><p>${esc(short(p.text))}</p>${priceTag(p)}<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="/projects/${esc(p.slug)}/" class="btn btn-line" style="padding:9px 16px">Толығырақ</a>${+p.price?addBtn(p.title,p.price,'♥ Қолдау','btn btn-green pad'):''}</div></div></div>`;
+$('homeCamps').innerHTML=PROJ.filter(p=>+p.home).sort((a,b)=>a.home-b.home).slice(0,5).map((p,i)=>projCard(p,i==0)).join('');
 
 
-const newsCard=m=>`<a href="#article-${m.id}" class="news"><div class="img ph">${img(m.im,600)}${m.type=='Видеоподкаст'?'<span class="play">▶</span>':''}</div><div class="body"><span class="meta">${m.type}</span><h3>${m.t}</h3><small>${m.d}</small></div></a>`;
-function renderNews(f){$('ngrid').innerHTML=MEDIA.filter(m=>f=='all'||m.type==f).slice(0,4).map(newsCard).join('')}
+
+const newsCard=m=>`<a href="${KIND[m.type].path}${esc(m.slug)}/" class="news"><div class="img ph">${img(m.cover,600)}${m.type=='podcast'?'<span class="play">▶</span>':''}</div><div class="body"><span class="meta">${KIND[m.type].one}</span><h3>${esc(m.title)}</h3><small>${dateKk(m.date)}</small></div></a>`;
+const byLabel=f=>f=='all'?MEDIA:MEDIA.filter(m=>KIND[m.type].one==f);
+function renderNews(f){$('ngrid').innerHTML=byLabel(f).slice(0,4).map(newsCard).join('')}
 $('ntabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('ntabs').children].forEach(b=>b.classList.toggle('on',b==e.target));renderNews(e.target.dataset.f)};renderNews('all');
 
-const ACC={KZT:'KZ00 0000 0000 0000 0001'};
-function renderAcc(c){$('acc').innerHTML=`<div><span><small>Алушы</small>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</span></div><div><span><small>БСН</small>000000000000</span><button class="copy" onclick="toast('Көшірілді')">Көшіру</button></div><div><span><small>ЖСК / IBAN (KZT)</small>${ACC[c]}</span><button class="copy" onclick="toast('Көшірілді')">Көшіру</button></div><div><span><small>Банк · БСК</small>АҚ «Банк атауы» · XXXXKZKA</span></div>`}
+const ACC={KZT:S.iban||''};
+function renderAcc(c){const cp=v=>`<button class="copy" data-copy="${esc(v)}">Көшіру</button>`;$('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span></div>`}
 renderAcc('KZT');
 document.querySelectorAll('[data-img]').forEach(el=>el.innerHTML=img(el.dataset.img,1000));
 
 /* ---------- inner pages ---------- */
-const help=`<div class="help"><b>Көмек керек пе?</b>Қор мамандары кеңес береді.<br><a href="tel:+77069033363" style="color:var(--g6);font-weight:800">☎ +7 706 903 3363</a></div>`;
+const help=`<div class="help"><b>Көмек керек пе?</b>Қор мамандары кеңес береді.<br><a href="tel:${TEL}" style="color:var(--g6);font-weight:800">☎ ${esc(S.phone)}</a></div>`;
 const STEP=(arr)=>`<div class="steps" style="--cols:${Math.min(arr.length,arr.length==5?5:4)}">${arr.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}</div>`;
-const TL=[
- ['2017','Қордың құрылуы','«Уақып» корпоративтік қайырымдылық қоры құрылып, мемлекеттік тіркеуден өтті. Елімізде уақып институтын дамытуға және тұрақты қайырымдылық жүйесін қалыптастыруға негіз қаланды.'],
- ['2021','Жаңа даму кезеңі','Қор Қазақстан мұсылмандары діни басқармасының қарамағына өтіп, уақып қызметін діни басқарманың негізгі жұмыс бағыттарымен сабақтастыра бастады.'],
- ['2022','Құқықтық негіздің жаңартылуы','Қордың жаңа Жарғысы бекітіліп, мемлекеттік қайта тіркеуден өтті. Қызметінің құқықтық негіздері, басқару құрылымы, мақсаттары мен міндеттері айқындалды.'],
- ['2024','«Уақыпнама» жобасының қалыптасуы','Кәсіпкерлерді тұрақты қайырымдылыққа тартуға бағытталған «Уақыпнама» жобасы қалыптасты. Алғашқы 14 кәсіпорынмен әріптестік орнатылып, қордың тұрақты табыс көздерін қалыптастыру жұмыстары жанданды.'],
- ['2025','Уақып мәдениетінің өркендеуі','Уақып етілген жылжымалы және жылжымайтын мүліктердің саны артып, тұрақты табыс әкелетін кәсіптік нысандар іске қосылды. «Уақыпнама» жобасының ауқымы кеңейіп, 56 кәсіпорынмен әріптестік орнатылды.<br><br>Алматы қаласында «Уақып – сарқылмас сауап» атты І республикалық форум өткізіліп, еліміздің түкпір-түкпірінен 400-ден астам кәсіпкер қатысты. «Қазақ Құран баспасы» жобасы бойынша ауқымды жұмыстар жүргізілді.'],
- ['2026','Ұлттық және халықаралық деңгейдегі даму','Қордың еліміздің 20 өңіріндегі қызметі жанданып, жаңа уақып жобалары жүзеге асырылды.<br><br>Астана қаласында «Ұлы даладағы уақыптың орны» атты ІІ республикалық форум ұйымдастырылды. Уақыптың шариғи негіздері мен тарихи тәжірибесін қамтитын «Уақып анықтамалығы» кітабы жарық көрді.<br><br>Қор халықаралық көрмелер мен конференцияларға қатысып, шетелдік уақып ұйымдарымен тәжірибе алмасу және ынтымақтастық орнату жұмыстарын кеңейтті.'],
- ['2027','Жаңа белестерге қадам','Ұлттық уақып институтын одан әрі дамытуға бағытталған стратегиялық бастамалар мен жаңа ауқымды жобалар жоспарлануда.<br><br><b>Алда – ел игілігіне қызмет ететін жаңа жобалар мен тарихи бастамалар.</b>'],
-];
-/* TEAM: [аты-жөні, лауазымы, фото (img/... немесе ''), өмірбаян абзацтары] */
-const TEAM=[
- ['Азамат Абдикеримұлы','Қор директоры','',[]],
- ['Абдуайт Абдуалибек','Қор директорының орынбасары','',[]],
- ['Әсемгүл Сәкенқызы','Қор маманы','',[]],
- ['Гүлназ Ерғалиқызы','Қордың ресми сайтының әкімшісі','',[]]];
+const TEAM=C('team').map(t=>[t.name,t.role,t.photo||'',String(t.bio||'').split(/\n+/).filter(Boolean)]);
 const ava=(x,cls='ava-i')=>x[2]?`<div class="${cls} has-ph"><img src="${x[2]}" alt="${esc(x[0])}"></div>`:`<div class="${cls}">${ini(x[0])}</div>`;
 function personModal(i){const x=TEAM[i];modal(`<div class="pm">${ava(x,'ava-i pm-ph')}<div><span class="kicker" style="margin:0">Қор басшылығы</span><h2>${esc(x[0])}</h2><p class="sub" style="margin:0">${esc(x[1])}</p></div></div>
  <h3 style="margin:18px 0 8px;color:var(--g9)">Өмірбаяны</h3>${x[3].length?x[3].map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="note">Өмірбаяны жақында толықтырылады.</p>'}`)}
@@ -141,19 +98,19 @@ about:{t:'Қор туралы',p:'ҚМДБ «Уақып» корпоративт
  <div class="blk"><h2>Мақсатымыз</h2>
  <p>Қордың басты мақсаты – халқымыздың ғасырлар бойы қалыптасқан уақып дәстүрін қайта жаңғырту, оның діни, тарихи және әлеуметтік маңызын қоғамға кеңінен таныту, тұрақты қайырымдылық мәдениетін қалыптастыру.</p>
  <p>Уақып институтын заман талабына сай дамыту арқылы қоғамның рухани, әлеуметтік, мәдени, ғылыми және білім беру салаларына қолдау көрсету, ұрпақ игілігіне қызмет ететін тұрақты табыс көздерін қалыптастыру көзделеді.</p>
- <div class="grid2" style="margin:20px 0"><div class="wide-img" style="height:240px;margin:0"><img src="img/waqf-book.jpg" alt="«Уақып анықтамалығы» кітабы" width="1200" height="800" loading="lazy"></div><div><p>Қор уақыптың шариғи негіздерін, тарихи мұрасын және қазіргі қоғамдағы маңызын насихаттауға ерекше көңіл бөледі. Осы мақсатта <b>«Уақып анықтамалығы»</b> кітабы жарық көрді. Аталған еңбек уақыптың мәнін, түрлерін, шарттарын, шариғи үкімдерін, басқару тәртібін және тарихи тәжірибесін қамтиды.</p></div></div>
+ <div class="grid2" style="margin:20px 0"><div class="wide-img" style="height:240px;margin:0"><img src="/img/waqf-book.jpg" alt="«Уақып анықтамалығы» кітабы" width="1200" height="800" loading="lazy"></div><div><p>Қор уақыптың шариғи негіздерін, тарихи мұрасын және қазіргі қоғамдағы маңызын насихаттауға ерекше көңіл бөледі. Осы мақсатта <b>«Уақып анықтамалығы»</b> кітабы жарық көрді. Аталған еңбек уақыптың мәнін, түрлерін, шарттарын, шариғи үкімдерін, басқару тәртібін және тарихи тәжірибесін қамтиды.</p></div></div>
  <p>Сонымен қатар, кәсіпкерлер мен қоғам өкілдерін уақып ісіне тарту, қайырымдылық бастамаларын қолдау, халықаралық тәжірибені зерделеу және елімізде уақып институтының жүйелі дамуына ықпал ету – қордың негізгі мақсаттарының бірі.</p>
  <blockquote class="hadith" style="margin-bottom:0">Қордың түпкі мұраты – бүгінгі жасалған игіліктің келешек ұрпаққа қызмет етуін қамтамасыз ету.</blockquote></div>
- <div class="blk"><h2>Қордың даму жолы</h2><div class="tl">${TL.map(x=>`<div><b>${x[0]} жыл – ${x[1]}</b><p style="margin-top:4px">${x[2]}</p></div>`).join('')}</div></div>
+ <div class="blk"><h2>Қордың даму жолы</h2><div class="tl">${C('timeline').map(x=>`<div><b>${esc(x.year)} жыл – ${esc(x.title)}</b><p style="margin-top:4px">${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join('')}</div></div>
  <div class="blk" id="b-team"><h2>Қор басшылығы және командасы</h2><p>Суретті басып, өмірбаянымен танысыңыз.</p><div class="people">${TEAM.map((x,i)=>`<button class="person" onclick="personModal(${i})">${ava(x)}<b>${esc(x[0])}</b><small>${esc(x[1])}</small><span class="more">Өмірбаяны →</span></button>`).join('')}</div></div>
- <div class="blk" id="b-reps"><h2>Өңірлік өкілдіктер</h2><p>Қор Қазақстанның 20 өңірінде қызмет атқарады. Өңірлік өкілдер уақып пен «Уақыпнама» бойынша кеңес беріп, өтінім қабылдайды.</p>${repsHtml()}<p class="note" style="margin-top:12px">Өкілдердің аты-жөні мен нөмірлері үлгі ретінде берілген.</p></div>
+ <div class="blk" id="b-reps"><h2>Өңірлік өкілдіктер</h2><p>Қор Қазақстанның 20 өңірінде қызмет атқарады. Өңірлік өкілдер уақып пен «Уақыпнама» бойынша кеңес беріп, өтінім қабылдайды.</p>${repsHtml()}${demoNote('reps','Өкілдердің аты-жөні мен нөмірлері үлгі ретінде берілген.')}</div>
  <div class="blk" id="b-reports"><h2>Есептер</h2><p>Жылдық есептер, қорға уақып етілген мүліктер және жобалардың қорытындысы.</p>
- <h3 style="margin:18px 0 10px">Жылдық есептер</h3><div class="grid2">${[2025,2024,2023,2022].map(y=>`<div class="rep"><span class="pdf">PDF</span><div><b>${y} жылғы есеп</b><br><small>PDF · жүктеп алу</small></div><button class="btn btn-line" onclick="toast('Есеп файлы әлі жүктелмеген')">↓</button></div>`).join('')}</div>
- <h3 style="margin:22px 0 10px">Жобалар қорытындысы</h3><div class="grid3"><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">15</h3><p>уақып жобасы</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">56</h3><p>«Уақыпнама» серіктес кәсіпорны</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">20</h3><p>өңірде қызмет</p></div></div>
- <p style="margin-top:16px"><a href="#waqf-assets" class="btn btn-line">Уақып етілген мүліктер →</a></p></div>`},
+ <h3 style="margin:18px 0 10px">Жылдық есептер</h3><div class="grid2">${C('reports').map(y=>`<div class="rep"><span class="pdf">PDF</span><div><b>${esc(y.title)}</b><br><small>PDF · жүктеп алу</small></div>${url(y.file)?`<a class="btn btn-line" href="${esc(url(y.file))}" target="_blank" rel="noopener" aria-label="${esc(y.title)}: жүктеп алу">↓</a>`:`<button class="btn btn-line" onclick="toast('Есеп файлы әлі жүктелмеген')">↓</button>`}</div>`).join('')}</div>
+ <h3 style="margin:22px 0 10px">Жобалар қорытындысы</h3><div class="grid3"><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_projects)}</h3><p>уақып жобасы</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_nama)}</h3><p>«Уақыпнама» серіктес кәсіпорны</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_regions)}</h3><p>өңірде қызмет</p></div></div>
+ <p style="margin-top:16px"><a href="/waqf/#b-assets" class="btn btn-line">Уақып етілген мүліктер →</a></p></div>`},
 
 waqf:{t:'Уақып',p:'Уақып дегеніміз не, оның түрлері, қандай мүлікті уақып етуге болады және оны рәсімдеу жолы.',im:'quran',side:['Уақып дегеніміз не?','Уақыптың түрлері','Қандай мүлікті уақып етуге болады?','Уақыпты рәсімдеу жолы','Уақып етілген мүліктер','Өтінім беру'],html:()=>`
- <div class="blk"><h2>Уақып дегеніміз не?</h2><figure class="plq-fig"><img src="img/waqf-plaque.jpg" alt="«Уақып» тақтайшасы" width="600" height="814" loading="lazy"><figcaption>Уақып жасаушыға табысталатын «Уақып» тақтайшасы</figcaption></figure>
+ <div class="blk"><h2>Уақып дегеніміз не?</h2><figure class="plq-fig"><img src="/img/waqf-plaque.jpg" alt="«Уақып» тақтайшасы" width="600" height="814" loading="lazy"><figcaption>Уақып жасаушыға табысталатын «Уақып» тақтайшасы</figcaption></figure>
  <p><b>Уақып</b> (арабша: <span style="font-family:serif;font-size:1.15rem;color:var(--gold)">وقف</span>) – сөздік мағынада «тоқтату», «ұстап қалу», «бекіту» деген ұғымдарды білдіреді. Шариғатта уақып деп Алла Тағаланың разылығы үшін мүліктің негізгі болмысын сақтай отырып, оның пайдасын қайырымдылық мақсаттарға арнауды айтады.</p>
  <p>Уақып – жария садақаның (садақа жария) бір түрі. Оның басты ерекшелігі – уақып етілген мүліктің пайдасы ұзақ уақыт бойы қоғам игілігіне қызмет етіп, сауабы жалғасып отырады.</p>
  <blockquote class="hadith">Пайғамбарымыз (с.ғ.с.): «Адам дүниеден өткенде үш нәрседен басқа амалдары тоқтайды: жария садақа, пайдасы тиетін білім және оған дұға ететін ізгі ұрпақ», – деген.<small>(Муслим, 1631)</small></blockquote>
@@ -193,10 +150,10 @@ waqf:{t:'Уақып',p:'Уақып дегеніміз не, оның түрле�
  <p>Уақыпты рәсімдеу шариғат талаптарына және Қазақстан Республикасының қолданыстағы заңнамасына сәйкес жүргізіледі. Қор уақып жасаушыға мүлікті рәсімдеуден бастап, оның мақсатты пайдаланылуына дейін қажетті қолдау көрсетеді.</p>
  ${STEP([['Өтінім беру','Уақып жасағысы келетін жеке немесе заңды тұлға қордың ресми сайты, байланыс орталығы немесе өңірлік өкілі арқылы өтінім береді. Өтінімде уақып етілетін мүлік туралы бастапқы мәліметтер мен оның қандай мақсатқа арналатыны көрсетіледі.'],['Кеңес алу','Қор мамандары уақыптың шариғи шарттары, құқықтық негіздері, мүлікті рәсімдеу және пайдалану тәртібі бойынша кеңес береді. Уақып жасаушымен бірлесіп мүліктің арналу мақсаты, пайдалану бағыты және басқару шарттары айқындалады.'],['Құжаттарды рәсімдеу','Мүліктің құқықтық құжаттары тексеріліп, тиісті келісімшарттар мен қабылдау-тапсыру актілері рәсімделеді. Қажет болған жағдайда нотариаттық куәландыру және мемлекеттік тіркеу жүргізіледі. Қабылданған мүлік қордың есебіне енгізіледі.'],['Есептілік және бақылау','Мүліктің сақталуы, мақсатты пайдаланылуы және одан түсетін табыстың белгіленген бағыттарға жұмсалуы қадағаланады. Қор мүліктердің есебін жүргізіп, тиісті есептілікті ұсынады.']])}
  <blockquote class="hadith">Уақып жасаушының белгілеген шарттарын сақтау, мүлікті тиімді басқару және оның игілігін жалғастыру – қордың негізгі жауапкершілігі.</blockquote>
- <a href="#waqf-apply" class="btn btn-gold">Өтінім беру →</a></div>
+ <a href="/waqf/#b-apply" class="btn btn-gold">Өтінім беру →</a></div>
  <div class="blk" id="b-assets"><h2>Уақып етілген мүліктер</h2><p>Қорға уақып етілген жылжымалы және жылжымайтын мүліктер. Әр мүліктің пайдасы уақып жасаушының белгілеген мақсатына жұмсалады.</p>
- <div class="assets">${ASSETS.map(a=>`<div class="asset"><div class="img ph">${img(a[4],500)}</div><div class="t"><b style="display:flex;justify-content:space-between;gap:8px"><span>${a[0]}</span><span style="color:var(--g6);white-space:nowrap">${fmt(a[5])}</span></b>${a[1]} · ${a[2]}<br><span class="tg">${a[3]}</span></div></div>`).join('')}</div>
- <p class="note" style="margin-top:12px">Тізім үлгі ретінде толтырылған.</p></div>
+ <div class="assets">${ASSETS.map(a=>`<div class="asset"><div class="img ph">${img(a[4],500)}</div><div class="t"><b style="display:flex;justify-content:space-between;gap:8px"><span>${esc(a[0])}</span><span style="color:var(--g6);white-space:nowrap">${a[5]?fmt(a[5]):''}</span></b>${esc(a[1])} · ${esc(a[2])}<br><span class="tg">${esc(a[3])}</span></div></div>`).join('')}</div>
+ ${demoNote('assets','Тізім үлгі ретінде толтырылған.')}</div>
  <div class="blk" id="b-apply"><h2>Өтінім беру</h2><p>Мүлкіңізді уақып еткіңіз келсе, анкетаны толтырыңыз. Қор мамандары сізбен хабарласып, кеңес береді.</p>
  <form class="form" id="fWaqf"><div class="row"><label class="f">Аты-жөніңіз *<input name="Аты-жөні" required></label><label class="f">Телефон нөміріңіз *<input name="Телефон" type="tel" required placeholder="+7 (___) ___-__-__"></label></div>
  <div class="row"><label class="f">Уақып етілетін мүлік *<select name="Мүлік түрі" required><option value="">Таңдаңыз</option><option>Жер телімі</option><option>Тұрғын үй / пәтер</option><option>Сауда нысаны / дүкен</option><option>Кеңсе / коммерциялық ғимарат</option><option>Автокөлік / техника</option><option>Ақшалай уақып</option><option>Басқа</option></select></label><label class="f">Көлемі, кв.м<input name="Көлемі (кв.м)" type="number" min="0" placeholder="мысалы, 85"></label></div>
@@ -212,12 +169,12 @@ waqfnama:{t:'Уақыпнама',p:'Адал кәсіп – тұрақты иг�
  <p>«Уақыпнама» жобасы адал кәсіп пен қайырымдылықты ұштастырып, кәсіпкерлердің қоғам алдындағы әлеуметтік жауапкершілігін арттыруға, ел игілігіне арналған ұзақ мерзімді жобалардың жүзеге асуына мүмкіндік береді.</p></div>
  <div class="blk"><h2>Жобаның мақсаты</h2>${ul(['Кәсіпкерлер арасында уақып мәдениетін кеңінен қалыптастыру','Адал кәсіп пен жомарттық құндылықтарын дәріптеу','Тұрақты қайырымдылық жүйесін дамыту','Діни, әлеуметтік, рухани-ағартушылық және білім беру жобаларын қолдау','Қоғам игілігіне қызмет ететін жауапты кәсіпкерлер қауымдастығын қалыптастыру'])}</div>
  <div class="blk"><h2>Уақыпнама тақтайшасы</h2><div class="plaque">
-  <img class="plq-img" src="img/waqfnama-plaque.jpg" alt="«Уақыпнама» тақтайшасы" width="600" height="832" loading="lazy">
+  <img class="plq-img" src="/img/waqfnama-plaque.jpg" alt="«Уақыпнама» тақтайшасы" width="600" height="832" loading="lazy">
   <div><p>«Уақыпнама» тақтайшасы – адал кәсіпті, жомарттықты және әлеуметтік жауапкершілікті айшықтайтын мәртебелі белгі.</p><p>Арнайы тақтайша «Уақыпнама» жобасына қосылып, қормен келісімшарт жасасқан кәсіпкерлерге табысталады.</p><p>Кәсіпкерлік нысанның көрнекті жеріне орналастырылған «Уақыпнама» тақтайшасы сол кәсіп иесінің тұрақты қайырымдылыққа үлес қосып, қоғамның дамуына атсалысып отырғанын білдіреді.</p><p>Қор «Уақыпнама» тақтайшасын кәсіпкерлер арасында бедел мен абыройдың, адалдық пен жомарттықтың нышанына айналдыруды көздейді.</p></div></div>
   <div class="sep"></div><h3>Тақтайшаның қолданылу мерзімі</h3><p>«Уақыпнама» тақтайшасы мерзімсіз негізде табысталады.</p><p>Алайда кәсіпкер келісімшарт бойынша қаражат аударуды тоқтатқан, келісімшарт талаптарын бұзған немесе кәсіпкерлік қызметі шариғат талаптарына қайшы келген жағдайда, қор «Уақыпнама» тақтайшасын кері қайтарып алады.</p><p style="margin:0">Бұл талаптар «Уақыпнама» жобасының беделін, құндылығын және оған деген қоғамдық сенімді сақтау мақсатында белгіленеді.</p></div>
  <div class="blk" id="b-nama"><h2>Уақыпнама алғандар</h2><p>«Уақыпнама» тақтайшасы табысталған кәсіпорындар. Логотипті басып, кәсіпорын туралы мәліметті көріңіз.</p>
  <div class="logos">${NAMA.map((b,i)=>`<button class="logo-b" onclick="bizModal(${i})">${bizLogo(b)}<span>${esc(b[0])}</span></button>`).join('')}</div>
- <p class="note" style="margin-top:10px">Тізім үлгі ретінде толтырылған.</p></div>
+ ${demoNote('nama','Тізім үлгі ретінде толтырылған.')}</div>
  <div class="blk"><h2>Уақыпнамаға қатысу шарттары</h2>${ul(['Шариғат талаптарына сай адал кәсіппен айналысу','Қайырымдылыққа аударылатын қаражат мөлшерін ерікті түрде белгілеу','«Уақып» қорымен ресми келісімшарт жасасу','Келісілген қаражатты ай сайын тұрақты түрде аудару','Жобаға қатысу барысында адал кәсіп қағидаттарын сақтау'])}</div>
  <div class="blk"><h2>Қаражат аудару тәртібі</h2><p>Кәсіпкер қайырымдылыққа бөлінетін қаражат мөлшерін өзінің қаржылық мүмкіндігіне қарай дербес белгілейді. Қаражат екі тәсілдің бірі бойынша аударылады:</p>
  <div class="grid2" style="margin:16px 0"><div class="mini"><div class="ic">％</div><h3>Пайыздық үлес</h3><p>Кәсіптен түсетін таза табыстың белгілі бір пайызы.</p></div><div class="mini"><div class="ic">📅</div><h3>Тұрақты сома</h3><p>Ай сайын аударылатын келісілген тұрақты қаражат мөлшері.</p></div></div>
@@ -235,13 +192,13 @@ projects:{t:'Біздің жобалар',p:'Уақып институтын з�
  <div class="grid3" id="pgrid"></div></div>
  <div class="blk" id="b-prep"><h2>Өңірлер бойынша есеп</h2><p>Жобалар аясында өңірлерге жеткізілген көмек. Басты беттегі картадағы мәліметтер осы есептен алынады.</p>
  <div style="overflow-x:auto"><table class="table"><tr><th>Өңір</th><th>Жоба</th><th style="text-align:right">Саны</th></tr>${PREP.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td style="text-align:right;white-space:nowrap"><b>${x[2]}</b> ${esc(x[3])}</td></tr>`).join('')}</table></div>
- <p class="note" style="margin-top:10px">Есеп үлгі ретінде толтырылған.</p></div>`,
- after(){const r=f=>{$('pgrid').innerHTML=PROJ.map((p,i)=>[p,i]).filter(([p])=>f=='all'||p[1]==f).map(([p,i])=>`<div class="pcard"><div class="img ph">${img(p[2],600)}<span class="badge">${p[1]}</span>${albBtn(p[0])}</div><div class="body"><h3>${p[0]}</h3><p>${p[3]}</p>${priceTag(p[0])}<button class="btn btn-green" onclick="addCart('${p[0]}',${PRICE[p[0]]||10000})">♥ Қолдау көрсету</button></div></div>`).join('')};r('all');
+ ${demoNote('prep','Есеп үлгі ретінде толтырылған.')}</div>`,
+ after(){const r=f=>{$('pgrid').innerHTML=PROJ.filter(p=>f=='all'||p.category==f).map(p=>`<div class="pcard"><div class="img ph">${img(p.cover,600)}<span class="badge">${esc(p.category)}</span>${albBtn(p)}</div><div class="body"><h3><a href="/projects/${esc(p.slug)}/">${esc(p.title)}</a></h3><p>${esc(p.text)}</p>${priceTag(p)}<div class="pc-b"><a class="btn btn-line" href="/projects/${esc(p.slug)}/">Толығырақ</a>${addBtn(p.title,p.price||10000,'♥ Қолдау көрсету','btn btn-green')}</div></div></div>`).join('')};r('all');
   $('ptabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('ptabs').children].forEach(b=>b.classList.toggle('on',b==e.target));r(e.target.dataset.f)};
   $('side').onclick=e=>{const a=e.target.closest('[data-s]');if(!a)return;e.preventDefault();const k=+a.dataset.s;[...$('side').querySelectorAll('[data-s]')].forEach(x=>x.classList.toggle('on',x==a));
    if(k<5)$('ptabs').children[k].click();const b=k<5?$('ptabs'):$('b-prep');window.scrollTo({top:b.getBoundingClientRect().top+scrollY-110,behavior:'smooth'})}}},
 
-media:{t:'Медиа',p:'ҚМДБ «Уақып» корпоративтік қайырымдылық қорының ақпараттық кеңістігіне қош келдіңіз!',im:'mic',side:['Жаңалықтар','Мақалалар','Бейнематериалдар мен подкаст','Фото және бейнегалерея','Әлеуметтік желілер'],html:()=>`
+media:{t:'Медиа',p:'ҚМДБ «Уақып» корпоративтік қайырымдылық қорының ақпараттық кеңістігіне қош келдіңіз!',im:'mic',side:MSIDE,html:()=>`
  <div class="blk"><p>Бұл бөлімде қордың қызметі, жүзеге асырылып жатқан жобалары, өңірлердегі уақып жұмыстары, халықаралық кездесулер мен маңызды іс-шаралар туралы ақпараттар тұрақты жарияланады.</p><p>Сонымен қатар, уақыптың шариғи негіздері, тарихи мұрасы мен қоғамдағы маңызы туралы діни-танымдық мақалалар, сұхбаттар, бейнеподкасттар және арнайы медиаматериалдар ұсынылады.</p>
  <div class="grid2" style="margin-top:18px">
   <div class="mini mcat"><div class="ic">📰</div><div><h3>Жаңалықтар</h3><p>Қордың қызметіне қатысты соңғы жаңалықтар, өңірлік іс-шаралар, уақып етілген мүліктер, Уақыпнама табыстау рәсімдері және жаңа жобалар туралы ақпараттар.</p></div></div>
@@ -250,57 +207,81 @@ media:{t:'Медиа',p:'ҚМДБ «Уақып» корпоративтік қа
   <div class="mini mcat"><div class="ic">📷</div><div><h3>Фото және бейнегалерея</h3><p>Қордың республикалық және халықаралық іс-шараларынан, форумдарынан, кездесулерінен және жүзеге асырылған жобаларынан көріністер.</p></div></div>
  </div></div>
  <div class="blk"><h2>Соңғы материалдар</h2><div class="tabs" id="mtabs" style="margin-bottom:18px"><button class="tab on" data-f="all">Барлығы</button><button class="tab" data-f="Жаңалық">Жаңалықтар</button><button class="tab" data-f="Мақала">Мақалалар</button><button class="tab" data-f="Видеоподкаст">Бейне / подкаст</button></div><div class="grid3" id="mgrid"></div></div>
- <div class="blk"><h2>Фото және бейнегалерея</h2><div class="gal">${['bookevent','prayer','quran','waqfnama','bookdark','namaz2','books','cert'].map(k=>`<div class="ph">${img(k,600)}</div>`).join('')}</div></div>
- <div class="blk"><h2>Әлеуметтік желілер</h2><p>Бізбен бірге уақып мәдениетінің дамуына үлес қосыңыз!</p><div class="socials"><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">Telegram</a><a href="#">Facebook</a><a href="#">TikTok</a></div></div>`,
- after(){const r=f=>$('mgrid').innerHTML=MEDIA.filter(m=>f=='all'||m.type==f).map(newsCard).join('');r('all');
-  $('mtabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('mtabs').children].forEach(b=>b.classList.toggle('on',b==e.target));r(e.target.dataset.f)}}},
+ <div class="blk"><h2>Фото және бейнегалерея</h2><div class="gal">${C('gallery').map((g,i)=>`<button type="button" class="ph" data-g="${i}" aria-label="${esc(g.caption||'Фото '+(i+1))}">${img(g.image,600)}${g.video?'<span class="play">▶</span>':''}</button>`).join('')}</div></div>
+ <div class="blk"><h2>Әлеуметтік желілер</h2><p>Бізбен бірге уақып мәдениетінің дамуына үлес қосыңыз!</p><div class="socials">${SOC.map(x=>`<a href="${esc(x[2])}" target="_blank" rel="noopener">${x[0]}</a>`).join('')||'<span class="muted">Сілтемелер жақында қосылады.</span>'}</div></div>`,
+ after(){const r=f=>$('mgrid').innerHTML=byLabel(f).slice(0,9).map(newsCard).join('');r('all');
+  $('mtabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('mtabs').children].forEach(b=>b.classList.toggle('on',b==e.target));r(e.target.dataset.f)};
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const G=C('gallery'),g=G[+b.dataset.g];if(g.video)return modal(`<h2>${esc(g.caption||'Бейне')}</h2>${embed(g.video)}`);const im=G.filter(x=>!x.video);album('Фотогалерея',im.map(x=>x.image),im.indexOf(g))})}},
 
 contacts:{after(){bindForm('fMsg','Байланыс хаты')},t:'Байланыс',p:'Орталық кеңсенің мекенжайы, телефон, WhatsApp және өңірлік өкілдердің байланыс деректері.',im:'city',side:['Орталық кеңсе','Өңірлік өкілдер','Хат жазу'],html:()=>`
- <div class="blk"><h2>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</h2><p class="muted">Орталық кеңсе</p><div class="grid2"><div class="mini"><div class="ic">📍</div><h3>Мекенжай</h3><p>Астана қаласы, Қабанбай батыр даңғылы, 36/2</p></div><div class="mini"><div class="ic">☎</div><h3>Телефон</h3><p><a href="tel:+77069033363" style="color:var(--g7);font-weight:700">+7 706 903 3363</a></p></div><div class="mini"><div class="ic">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/77069033363" target="_blank" rel="noopener" style="color:var(--g7);font-weight:700">+7 706 903 3363</a></p></div><div class="mini"><div class="ic">✉</div><h3>Электрондық пошта</h3><p><a href="mailto:waqf@muftyat.kz" style="color:var(--g7);font-weight:700">waqf@muftyat.kz</a></p></div></div><div class="wide-img ph" style="margin-top:20px">${img('city',1200)}</div></div>
+ <div class="blk"><h2>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</h2><p class="muted">Орталық кеңсе</p><div class="grid2"><div class="mini"><div class="ic">📍</div><h3>Мекенжай</h3><p>${esc(S.address)}</p></div><div class="mini"><div class="ic">☎</div><h3>Телефон</h3><p><a href="tel:${TEL}" style="color:var(--g7);font-weight:700">${esc(S.phone)}</a></p></div><div class="mini"><div class="ic">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/${WA}" target="_blank" rel="noopener" style="color:var(--g7);font-weight:700">${esc(S.whatsapp)}</a></p></div><div class="mini"><div class="ic">✉</div><h3>Электрондық пошта</h3><p><a href="mailto:${esc(S.email)}" style="color:var(--g7);font-weight:700">${esc(S.email)}</a></p></div></div><div class="wide-img ph" style="margin-top:20px">${img('city',1200)}</div></div>
  <div class="blk"><h2>Өңірлік өкілдер</h2>${repsHtml()}</div>
  <div class="blk"><h2>Хат жазу</h2><form class="form" id="fMsg"><div class="row"><input name="Аты-жөні" required placeholder="Аты-жөніңіз"><input name="Телефон" required type="tel" placeholder="Телефон"></div><textarea name="Хабарлама" required placeholder="Хабарламаңыз"></textarea><button class="btn btn-gold" style="justify-self:start">Жіберу →</button></form></div>`},
 
 donate:{t:'Садақа беру',p:'Садақаның бағытын таңдау, төлем тәсілдері және қордың ресми деректемелері.',im:'hands',side:['Онлайн садақа','Төлем тәсілдері','Деректемелер'],html:()=>`
  <div class="dpage"><div class="blk" style="margin:0">
-  <span class="lbl">1. Бағытты таңдаңыз</span><div class="dirs">${TYPES.map((t,i)=>`<label><input type="radio" name="dd" value="${t[0]}"${i?'':' checked'}><span><i>${t[1]}</i>${t[0]}</span></label>`).join('')}</div>
+  <span class="lbl">1. Бағытты таңдаңыз</span><div class="dirs">${TYPES.map((t,i)=>`<label><input type="radio" name="dd" value="${esc(t[0])}"${i?'':' checked'}><span><i>${esc(t[1])}</i>${esc(t[0])}</span></label>`).join('')}</div>
   <span class="lbl">2. Соманы көрсетіңіз</span><div class="chips" id="dChips"><button>1 000</button><button class="on">5 000</button><button>10 000</button><button>50 000</button></div>
   <div class="add" style="margin-top:10px"><input type="number" id="dAmt" value="5000"><span>₸</span></div>
   <span class="lbl">3. Төлем тәсілі</span><div class="pays dirs">${['Kaspi QR','Банк картасы','Банктік аударым'].map((p,i)=>`<label><input type="radio" name="pp"${i?'':' checked'}><span>${p}</span></label>`).join('')}</div>
   <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><button class="btn btn-line" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value)">🧺 Себетке қосу</button><button class="btn btn-gold" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value,1);checkout()">♥ Садақа беру</button></div>
- </div><div class="blk" style="margin:0"><h2>Ресми деректемелер</h2><div class="acc" id="acc2"></div><p style="font-size:.8rem;color:var(--muted);margin-top:14px">* Деректемелер үлгі ретінде берілген.</p></div></div>`,
+ </div><div class="blk" style="margin:0"><h2>Ресми деректемелер</h2><div class="acc" id="acc2"></div>${S.bank_demo?'<p style="font-size:.8rem;color:var(--muted);margin-top:14px">* Деректемелер үлгі ретінде берілген.</p>':''}</div></div>`,
  after(){$('acc2').innerHTML=$('acc').innerHTML;$('dChips').onclick=e=>{if(e.target.tagName!='BUTTON')return;[...$('dChips').children].forEach(b=>b.classList.toggle('on',b==e.target));$('dAmt').value=e.target.textContent.replace(/\s/g,'')}}},
 };
 
-function renderInner(key,artId){
- let P=PAGES[key],active=key;
- if(artId){const m=MEDIA.find(x=>x.id==artId)||MEDIA[0];active='media';
-  P={t:m.t,p:m.type+' · '+m.d,im:m.im,side:PAGES.media.side,crumb:`<a href="#media">Медиа</a> / ${m.type}`,html:()=>`<div class="blk article"><span class="kicker">${m.type} · ${m.d}</span><h2>${m.t}</h2><div class="cover ph">${img(m.im,1400)}${m.type=='Видеоподкаст'?'<span class="play">▶</span>':''}</div><p>Бұл – ішкі беттің үлгісі. Мұнда материалдың толық мәтіні, суреттері мен бейнесі орналасады. Әр жаңалық, мақала және подкаст жеке бетте ашылады.</p><blockquote>«Адам дүниеден өткенде үш нәрседен басқа амалдары тоқтайды: жария садақа, пайдасы тиетін білім және оған дұға ететін ізгі ұрпақ»</blockquote><p>Қордың жаңалықтары мен іс-шаралары туралы ақпарат тұрақты түрде жарияланады.</p><div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a href="#media" class="btn btn-line">← Медиаға оралу</a><a href="#donate" class="btn btn-gold">♥ Үлес қосу</a></div></div><div class="blk"><h2>Басқа материалдар</h2><div class="grid3">${MEDIA.filter(x=>x.id!=m.id).slice(0,3).map(newsCard).join('')}</div></div>`}}
+/* ---------- жарияланымдар мен жобалардың жеке беттері ---------- */
+const embed=v=>{v=String(v||'');const y=/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/.exec(v);
+ if(y)return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${y[1]}" title="Бейне" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
+ return url(v)?`<p><a class="btn btn-green" href="${esc(url(v))}" target="_blank" rel="noopener">▶ Бейнені көру</a></p>`:''};
+const pics=a=>(a||[]).length?`<div class="gal gal-p">${a.map((u,i)=>`<button type="button" class="ph" data-pic="${i}" aria-label="Фото ${i+1}">${img(u,700)}</button>`).join('')}</div>`:'';
+const bindPics=(a,t)=>{document.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>album(t,a,+b.dataset.pic))};
+const shareBtn='<button type="button" class="btn btn-line" id="share">🔗 Сілтемемен бөлісу</button>';
+const bindShare=t=>{const b=$('share');if(b)b.onclick=()=>{const u=location.origin+location.pathname;if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else copyTxt(u)}};
+function postPage(m){const k=KIND[m.type];return {t:m.title,p:k.one+(m.date?' · '+dateKk(m.date):''),im:m.cover,side:MSIDE,on:k.many,crumb:`<a href="/media/">Медиа</a> / <a href="${k.path}">${k.many}</a>`,html:()=>`
+ <article class="blk article"><span class="kicker">${k.one}${m.date?' · '+dateKk(m.date):''}</span><h2>${esc(m.title)}</h2>${m.video?embed(m.video):m.cover?`<div class="cover ph">${img(m.cover,1400)}</div>`:''}
+ ${m.excerpt?`<p class="lead">${esc(m.excerpt)}</p>`:''}<div class="rich">${m.body||''}</div>${pics(m.gallery)}
+ <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a href="${k.path}" class="btn btn-line">← ${k.many}</a>${shareBtn}<a href="/donate/" class="btn btn-gold">♥ Үлес қосу</a></div></article>
+ <div class="blk"><h2>Басқа материалдар</h2><div class="grid3">${MEDIA.filter(x=>x.id!=m.id).slice(0,3).map(newsCard).join('')}</div></div>`,after(){bindPics(m.gallery||[],m.title);bindShare(m.title)}}}
+function projPage(p){return {t:p.title,p:p.category,im:p.cover,side:PROJ.map(x=>[x.title,'/projects/'+x.slug+'/']),on:p.title,crumb:`<a href="/projects/">Біздің жобалар</a> / ${esc(p.title)}`,html:()=>`
+ <article class="blk article"><span class="kicker">${esc(p.category)}</span><h2>${esc(p.title)}</h2><div class="cover ph">${img(p.cover,1400)}</div>
+ <p class="lead">${esc(p.text)}</p><div class="rich">${p.body||''}</div>${pics(p.gallery)}${priceTag(p)}
+ <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a href="/projects/" class="btn btn-line">← Барлық жобалар</a>${shareBtn}${addBtn(p.title,p.price||10000,'♥ Қолдау көрсету','btn btn-gold')}</div></article>`,after(){bindPics(p.gallery||[],p.title);bindShare(p.title)}}}
+function listPage(type){const k=KIND[type],all=MEDIA.filter(m=>m.type==type);let n=12;return {t:k.many,p:k.text,im:'mic',side:MSIDE,on:k.many,crumb:`<a href="/media/">Медиа</a> / ${k.many}`,html:()=>`<div class="blk"><div class="grid3" id="lgrid"></div><p style="text-align:center;margin-top:22px"><button class="btn btn-line" id="lmore">Тағы көрсету</button></p></div>`,
+ after(){const r=()=>{$('lgrid').innerHTML=all.slice(0,n).map(newsCard).join('')||'<p class="muted">Әзірге материал жоқ.</p>';$('lmore').style.display=all.length>n?'':'none'};$('lmore').onclick=()=>{n+=12;r()};r()}}}
+const IDS={about:{1:'b-goal',2:'b-path'},waqf:{1:'b-types',2:'b-what',3:'b-how'},waqfnama:{2:'b-plaque',4:'b-terms',6:'b-join'},media:{2:'b-gallery'}};
+const TXT=Object.fromEntries(C('texts').map(t=>[t.key,t.html]));
+function renderInner(P,active,key){
  $('pbBg').innerHTML=img(P.im,1800);$('pbTitle').textContent=P.t;$('pbText').textContent=P.p;
- $('pbCrumbs').innerHTML=`<a href="#home">Басты бет</a> / ${P.crumb||P.t}`;
- $('side').innerHTML=`<h4>${PAGES[active].t}</h4>`+P.side.map((s,i)=>`<a href="#${active}" data-s="${i}"${i?'':' class="on"'}>${s}</a>`).join('')+help;
+ $('pbCrumbs').innerHTML=`<a href="/">Басты бет</a> / ${P.crumb||esc(P.t)}`;
+ $('side').innerHTML=`<h4>${PAGES[active].t}</h4>`+P.side.map((s,i)=>Array.isArray(s)?`<a href="${esc(s[1])}"${s[0]==P.on?' class="on"':''}>${esc(s[0])}</a>`:`<a href="#" data-s="${i}"${i?'':' class="on"'}>${esc(s)}</a>`).join('')+help;
  $('content').innerHTML=P.html();
  const blks=[...$('content').children];
+ if(key)blks.forEach((b,i)=>{if(TXT[key+':'+i])b.innerHTML=TXT[key+':'+i];if(IDS[key]&&IDS[key][i])b.id=IDS[key][i]});
  $('side').onclick=e=>{const a=e.target.closest('[data-s]');if(!a)return;e.preventDefault();[...$('side').querySelectorAll('[data-s]')].forEach(x=>x.classList.toggle('on',x==a));const b=blks[Math.min(+a.dataset.s,blks.length-1)];if(b)window.scrollTo({top:b.getBoundingClientRect().top+scrollY-110,behavior:'smooth'})};
  P.after&&P.after();
 }
 
-/* ---------- router ---------- */
-const JUMP={team:['about','b-team'],'waqfnama-list':['waqfnama','b-nama'],'projects-report':['projects','b-prep'],reports:['about','b-reports'],reps:['about','b-reps'],'waqf-assets':['waqf','b-assets'],'waqf-apply':['waqf','b-apply']};
-function route(){if($('mov'))$('mov').classList.remove('on');let h=(location.hash||'#home').slice(1);let pg='home',jump=null;
- if(JUMP[h]){jump=JUMP[h][1];h=JUMP[h][0]}
- if(h=='admin'){renderAdmin();pg='inner'}
- else if(h.startsWith('article-')){renderInner(null,h.split('-')[1]);pg='inner'}
- else if(PAGES[h]){renderInner(h);pg='inner'}
- $('p-home').classList.toggle('on',pg=='home');$('p-inner').classList.toggle('on',pg=='inner');
- const act=h.startsWith('article-')?'media':h;
- document.querySelectorAll('.menu>li>a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+act));
- $('menu').classList.remove('open');window.scrollTo(0,0);
- if(jump)setTimeout(()=>{const b=$(jump);if(b)window.scrollTo({top:b.getBoundingClientRect().top+scrollY-110})},60)}
-addEventListener('hashchange',route);
+/* ---------- беттер ---------- */
+const HCAT={kasiptik:1,ruhani:2,aleumettik:3,bilim:4};
+function jump(){const h=location.hash.slice(1);if(!h)return;if(R.page=='projects'&&HCAT[h]){const b=$('ptabs').children[HCAT[h]];if(b)b.click();return}const el=$(h);if(el)el.scrollIntoView()}
+const R=D.route||{page:'home'};
+function render(){let act=R.page,pg='inner';
+ document.querySelectorAll('[data-txt]').forEach(e=>{const h=TXT[e.dataset.txt];if(h)e.innerHTML=h});
+ if(R.page=='post'&&R.item){renderInner(postPage(R.item),'media');act='media'}
+ else if(R.page=='project'&&R.item){renderInner(projPage(R.item),'projects');act='projects'}
+ else if(KIND[R.page]){renderInner(listPage(R.page),'media');act='media'}
+ else if(R.page=='404'){renderInner({t:'Бет табылмады',p:'Сілтеме ескірген немесе бет жойылған болуы мүмкін.',im:'city',side:MSIDE,html:()=>'<div class="blk"><h2>404</h2><p>Іздеген бетіңіз табылмады.</p><a href="/" class="btn btn-green">Басты бетке өту →</a></div>'},'media');act=''}
+ else if(PAGES[R.page])renderInner(PAGES[R.page],R.page,R.page);
+ else pg='home';
+ $('p-home').classList.toggle('on',pg=='home');$('p-inner').classList.toggle('on',pg=='inner');$('p-inner').classList.toggle('single',!!R.item);
+ document.querySelectorAll('.menu>li>a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='/'+act+'/'));
+ if(location.hash){setTimeout(jump,60);addEventListener('load',()=>setTimeout(jump,60))}}
+addEventListener('hashchange',()=>{$('menu').classList.remove('open');jump()});
 $('burger').onclick=()=>$('menu').classList.toggle('open');
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=+e.target.dataset.c;let s=0;const t=setInterval(()=>{s+=Math.ceil(n/50);if(s>=n){s=n;clearInterval(t)}e.target.textContent=s.toLocaleString('ru-RU')+(n>=100?'+':'')},25);io.unobserve(e.target)}),{threshold:.5});
-document.querySelectorAll('[data-c]').forEach(el=>io.observe(el));
+document.querySelectorAll('[data-c]').forEach(el=>{const v=+S['stat_'+el.dataset.stat];if(v)el.dataset.c=v;io.observe(el)});
+$('soc').innerHTML=SOC.map(x=>`<a href="${esc(x[2])}" target="_blank" rel="noopener" aria-label="${x[0]}">${x[1]}</a>`).join('');
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400);return false}
 renderCart();
@@ -308,47 +289,16 @@ renderCart();
 /* скачивание файлов в браузере; заявки и админка - на этапе бэкенда */
 const BROWSER_DL={save({filename,data}){const blob=data instanceof Blob?data:new Blob([data],{type:'text/calendar;charset=utf-8'});const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}};
 const cuse=n=>Promise.resolve(n==='downloads'?BROWSER_DL:null);
-const FUND_EMAIL='waqf@muftyat.kz';
+const FUND_EMAIL=S.email||'waqf@muftyat.kz';
 /* ISLAM QUIZ сілтемелері: нақты сілтемелер келгенде осы жерге қойылады */
-const QUIZ_LINKS={gp:'',as:''};
+const QUIZ_LINKS={gp:url(S.quiz_gp),as:url(S.quiz_as)};
 document.querySelectorAll('.store').forEach(a=>{const u=QUIZ_LINKS[a.dataset.store];if(u)a.href=u;else a.onclick=e=>{e.preventDefault();toast('Қосымша сілтемесі жақында қосылады')}});
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ASSETS=[
- ['Сауда нысаны','Астана қаласы','120 кв.м','Қайырымдылық уақыбы','shop',85000000],
- ['Тұрғын үй','Алматы қаласы','85 кв.м','Діни уақып','city',62000000],
- ['Дүкен','Алматы қаласы','45 кв.м','Діни уақып','shop',38000000],
- ['Жер телімі','Түркістан облысы','2 га','Діни уақып','steppe',15000000],
- ['Кеңсе ғимараты','Шымкент қаласы','240 кв.м','Қайырымдылық уақыбы','biz',120000000],
- ['Автокөлік','Қарағанды облысы','1 бірлік','Қайырымдылық уақыбы','team',9500000],
- ['Пәтер','Павлодар облысы','64 кв.м','Қайырымдылық уақыбы','city',28000000],
- ['Ақшалай уақып','Ақтөбе облысы','-','Отбасылық уақып','quran',5000000],
- ['Сауда орны','Атырау облысы','60 кв.м','Қайырымдылық уақыбы','shop',22000000],
-];
-/* Уақыпнама алғандар: [кәсіп атауы, басшысы, кәсіп түрі, өңір, мекенжай, түс] */
-const NAMA=[
- ['Береке Нан','Ерлан Сапарұлы','Наубайхана','Алматы қаласы','Абай даңғылы, 10','#b5651d'],
- ['Дала Ет','Нұрлан Әбдіұлы','Ет өнімдері','Астана қаласы','Сарыарқа даңғылы, 5','#8e2b2b'],
- ['Asyl Textile','Динара Омарқызы','Тігін цехы','Шымкент қаласы','Тәуке хан даңғылы, 25','#5b3f8c'],
- ['Altyn Auto','Бауыржан Кенжеұлы','Автосервис','Қарағанды облысы','Бұқар жырау даңғылы, 40','#2c5f8a'],
- ['Sauap Market','Айдос Мұратұлы','Сауда дүкені','Түркістан облысы','Тәуке хан көшесі, 12','#0f6150'],
- ['Нұр Құрылыс','Серік Жұмаұлы','Құрылыс','Ақтөбе облысы','Әбілқайыр хан даңғылы, 3','#c9a24a'],
- ['Qazaq Tea','Ләззат Байқызы','Кафе','Павлодар облысы','Торайғыров көшесі, 7','#6b8e23'],
- ['Ihsan Pharm','Асқар Тельманұлы','Дәріхана','Шығыс Қазақстан облысы','Қазақстан көшесі, 60','#1f7a8c'],
- ['Мейір Агро','Ғалым Серікұлы','Ауыл шаруашылығы','Солтүстік Қазақстан облысы','Абай көшесі, 22','#7a5c2e'],
- ['Ақ Сүт','Жанар Тұрсынқызы','Сүт өнімдері','Қостанай облысы','Әл-Фараби даңғылы, 15','#3a7d5c'],
-];
+const ASSETS=C('assets').map(a=>[a.title,a.region,a.size,a.kind,a.photo,a.price]);
+/* Уақыпнама алғандар: [кәсіп атауы, басшысы, кәсіп түрі, өңір, мекенжай, түс, логотип] */
+const NAMA=C('nama').map(b=>[b.title,b.head||'',b.kind||'',b.region||'',b.address||'',/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#0f6150',b.logo||'']);
 /* Жобалар есебі: [өңір, жоба, саны, бірлігі] */
-const PREP=[
- ['Алматы қаласы','Қазақ Құран баспасы',10,'Құран'],['Алматы қаласы','WAQF AQUA POINT',1,'су нүктесі'],
- ['Астана қаласы','Қазақ Құран баспасы',25,'Құран'],['Астана қаласы','NAMAZKHANA.KZ',1,'намазхана'],
- ['Шымкент қаласы','Қазақ Құран баспасы',15,'Құран'],['Шымкент қаласы','WAQF AQUA POINT',2,'су нүктесі'],
- ['Түркістан облысы','Қазақ Құран баспасы',30,'Құран'],['Түркістан облысы','NAMAZKHANA.KZ',2,'намазхана'],
- ['Қарағанды облысы','Қазақ Құран баспасы',12,'Құран'],['Ақтөбе облысы','WAQF AQUA POINT',1,'су нүктесі'],
- ['Жамбыл облысы','NAMAZKHANA.KZ',1,'намазхана'],['Қызылорда облысы','Қазақ Құран баспасы',8,'Құран'],
- ['Павлодар облысы','«Уақып анықтамалығы»',40,'кітап'],['Маңғыстау облысы','WAQF AQUA POINT',1,'су нүктесі'],
- ['Алматы облысы','Қазақ Құран баспасы',14,'Құран'],['Шығыс Қазақстан облысы','«Уақып анықтамалығы»',25,'кітап'],
-];
-const bizLogo=(b,sz=64)=>{const ini=b[0].replace(/[«»]/g,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="${b[5]}"/><rect x="8" y="8" width="48" height="48" rx="11" fill="none" stroke="#e2c47e" stroke-width="1.5" opacity=".8"/><text x="32" y="40" text-anchor="middle" font-family="Lora,serif" font-weight="700" font-size="22" fill="#fff">${esc(ini)}</text></svg>`};
+const PREP=C('prep').map(p=>[p.region,p.project,+p.count||0,p.unit||'']);
+const bizLogo=(b,sz=64)=>{if(b[6])return `<img src="${esc(b[6])}" alt="" style="width:${sz}px;height:${sz}px;object-fit:contain;border-radius:12px">`;const ini=b[0].replace(/[«»]/g,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();return `<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><rect x="2" y="2" width="60" height="60" rx="16" fill="${b[5]}"/><rect x="8" y="8" width="48" height="48" rx="11" fill="none" stroke="#e2c47e" stroke-width="1.5" opacity=".8"/><text x="32" y="40" text-anchor="middle" font-family="Lora,serif" font-weight="700" font-size="22" fill="#fff">${esc(ini)}</text></svg>`};
 function bizModal(i){const b=NAMA[i];modal(`<div class="biz-m">${bizLogo(b,110)}<div><span class="kicker" style="margin:0">Уақыпнама серіктесі</span><h2>${esc(b[0])}</h2><p class="sub" style="margin:0">${esc(b[2])}</p></div></div>
  <div class="sum"><div><span>Кәсіп атауы</span><b>${esc(b[0])}</b></div><div><span>Басшысы</span><b>${esc(b[1])}</b></div><div><span>Кәсіп түрі</span><b>${esc(b[2])}</b></div><div><span>Өңір</span><b>${esc(b[3])}</b></div><div><span>Мекенжайы</span><b>${esc(b[3].replace(' қаласы',''))}, ${esc(b[4])}</b></div><div><span>Мәртебесі</span><b>✓ «Уақыпнама» тақтайшасы берілген</b></div></div>`)}
 function regionStats(r){
@@ -376,7 +326,7 @@ function showRegion(i){
  pop.innerHTML=`<button class="x" aria-label="Жабу" onclick="this.parentNode.classList.remove('on')">×</button><h4>${esc(r[0])}</h4>`+(st.length?`<ul>${st.map(s=>`<li><span>${esc(s[1])}</span><b>${s[0]}</b></li>`).join('')}</ul>`:'<p class="note">Әзірге есеп жоқ</p>');
  const [x,y]=PX(r[1],r[2]);if(x>500){pop.style.left='auto';pop.style.right=(100-x/10+2.5)+'%'}else{pop.style.right='auto';pop.style.left=(x/10+2.5)+'%'}pop.style.top=Math.min(Math.max(y/5.6-18,2),48)+'%';pop.classList.add('on')}
 drawMap();
-const repsHtml=()=>`<div class="reps">${REG.map((r,i)=>`<div class="rep-c"><div class="ph">👤</div><span class="rg">${r[0]}</span><b>Аты-жөні</b><a href="tel:+770000000${String(i+1).padStart(2,'0')}">+7 (700) 000-00-${String(i+1).padStart(2,'0')}</a></div>`).join('')}</div>`;
+const repsHtml=()=>`<div class="reps">${C('reps').map(r=>`<div class="rep-c"><div class="ph">${r.photo?img(r.photo,300):'👤'}</div><span class="rg">${esc(r.region)}</span><b>${esc(r.name)}</b><a href="tel:${telOf(r.phone)}">${esc(r.phone)}</a></div>`).join('')}</div>`;
 
 /* modal */
 function modal(html){$('mbody').innerHTML=html;$('mov').classList.add('on');$('mov').scrollTop=0}
@@ -384,23 +334,16 @@ function closeModal(){$('mov').classList.remove('on')}
 $('mx').onclick=closeModal;$('mov').onclick=e=>{if(e.target.id=='mov')closeModal()};
 addEventListener('keydown',e=>{if(e.key=='Escape'){closeModal();closeCart()}});
 
-/* db: өтінімдерді сақтау (тек кірген қолданушыларға жұмыс істейді) */
-let DB=null,UID=null,USER=null;
-(async()=>{try{USER=await cuse('user');DB=await cuse('db');if(USER)UID=await USER.id();
-  if(USER&&await USER.canEdit())$('adminLink').style.display='inline'}catch(e){}})();
+/* өтінімдер қордың базасына сақталады */
 async function saveReq(kind,data){
- if(!DB||!UID)return false;
- try{const ref=DB.collection('requests').doc(UID);const snap=await ref.get();
-  const items=snap.exists?[...(snap.data().items||[])]:[];
-  items.push({kind,data,at:new Date().toLocaleString('ru-RU')});
-  await ref.set({items:items.slice(-50)});return true}catch(e){return false}}
+ try{const r=await fetch('/api/request',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,data,page:location.pathname})});return r.ok}catch(e){return false}}
 const mailLink=(kind,data)=>`mailto:${FUND_EMAIL}?subject=${encodeURIComponent(kind+' - сайттан')}&body=${encodeURIComponent(Object.entries(data).map(([k,v])=>k+': '+v).join('\n'))}`;
 function formData(f){const d={};new FormData(f).forEach((v,k)=>{if(String(v).trim())d[k]=String(v).trim()});return d}
 async function submitted(kind,data){
  const saved=await saveReq(kind,data);
- modal(`<div class="ok"><div class="big">✅</div><h2>Рақмет! Өтінім қабылданды</h2><p class="sub">${saved?'Өтінім қорға сақталды. Қор мамандары жақын арада хабарласады.':'Өтінімді қорға жеткізу үшін төмендегі батырма арқылы поштамен жіберіңіз.'}</p>
+ modal(`<div class="ok"><div class="big">✅</div><h2>Рақмет! Өтінім қабылданды</h2><p class="sub">${saved?'Өтінім қорға жетті. Қор мамандары жақын арада хабарласады.':'Өтінімді қорға жеткізу үшін төмендегі батырма арқылы поштамен жіберіңіз.'}</p>
   <div class="sum" style="text-align:left">${Object.entries(data).map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>
-  <a class="btn btn-green" href="${esc(mailLink(kind,data))}">✉ Поштамен жіберу</a>
+  ${saved?'':`<a class="btn btn-green" href="${esc(mailLink(kind,data))}">✉ Поштамен жіберу</a>`}
   <span class="mail">Қордың поштасы: <b>${FUND_EMAIL}</b></span></div>`)}
 function bindForm(id,kind){const f=$(id);if(!f)return;f.onsubmit=e=>{e.preventDefault();const d=formData(f);f.reset();submitted(kind,d)}}
 
@@ -440,7 +383,7 @@ function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=
 async function certCanvas(){
  if(window._certC)return window._certC;const d=window._cert;
  await Promise.all(['500 34px MAlt','700 60px COswald','600 50px CLora'].map(f=>document.fonts.load(f,'Қазақ әғқңөұүһі 0123').catch(()=>0)));
- const bg=await loadImg('img/quran-cert.jpg');const c=document.createElement('canvas');c.width=2000;c.height=1414;const x=c.getContext('2d');
+ const bg=await loadImg('/img/quran-cert.jpg');const c=document.createElement('canvas');c.width=2000;c.height=1414;const x=c.getContext('2d');
  x.drawImage(bg,0,0,2000,1414);
  // Аты-жөні («АТЫ ЖӨНІ ЖАЗЫЛСЫН» орны, ортасы x=1000, негізі y=673)
  const fit=(t,w,fs,min,ff,wt='')=>{x.font=`${wt} ${fs}px ${ff}`;while(x.measureText(t).width>w&&fs>min){fs--;x.font=`${wt} ${fs}px ${ff}`}return fs};
@@ -478,10 +421,10 @@ $('bell').onclick=()=>{
  modal(`<h2>🔔 Ай сайынғы садақа</h2><p class="sub">Тұрақты садақа жасауды ұмытпау үшін ай сайынғы еске салғышты қосыңыз.</p>
  <form class="form" id="fRem">
   <div class="row"><label class="f">Аты-жөніңіз *<input name="Аты-жөні" required></label><label class="f">Телефон *<input name="Телефон" type="tel" required></label></div>
-  <div class="row"><label class="f">Бағыт<select name="Бағыт">${TYPES.map(t=>`<option>${t[0]}</option>`).join('')}</select></label><label class="f">Ай сайынғы сома, ₸<input name="Сома" type="number" min="100" value="5000"></label></div>
+  <div class="row"><label class="f">Бағыт<select name="Бағыт">${TYPES.map(t=>`<option>${esc(t[0])}</option>`).join('')}</select></label><label class="f">Ай сайынғы сома, ₸<input name="Сома" type="number" min="100" value="5000"></label></div>
   <div class="row"><label class="f">Айдың қай күні еске салу *<select name="Күні" required>${Array.from({length:28},(_,i)=>`<option${i==0?' selected':''}>${i+1}</option>`).join('')}</select></label>
   <label class="f">Сіздің банкіңіз<select name="Банк"><option>Kaspi Bank</option><option>Halyk Bank</option><option>Freedom Bank</option><option>Forte Bank</option><option>Басқа банк</option></select></label></div>
-  <div class="sum"><div><span>Алушы</span><b>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</b></div><div><span>БСН</span><b>000000000000</b></div><div><span>IBAN (KZT)</span><b>${ACC.KZT}</b></div><div><span>Банк · БСК</span><b>АҚ «Банк атауы» · XXXXKZKA</b></div></div>
+  <div class="sum"><div><span>Алушы</span><b>${esc(S.recipient)}</b></div><div><span>БСН</span><b>${esc(S.bin)}</b></div><div><span>IBAN (KZT)</span><b>${ACC.KZT}</b></div><div><span>Банк · БСК</span><b>${esc(S.bank)} · ${esc(S.bik)}</b></div></div>
   <p class="note">Қауіпсіздік үшін сайт карта нөмірін, CVV немесе банк құпия сөзін сұрамайды. Ай сайынғы аударымды өз банкіңіздің қосымшасында «Автотөлем» арқылы жоғарыдағы деректемелерге баптай аласыз.</p>
   <button class="btn btn-gold">🔔 Еске салғышты қосу</button></form>`);
  $('fRem').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);await saveReq('Ай сайынғы еске салғыш',d);
@@ -496,18 +439,6 @@ async function saveIcs(d){
   'SUMMARY:Ай сайынғы садақа - «Уақып» қоры','DESCRIPTION:'+(d['Бағыт']||'')+' - '+(d['Сома']||'')+' ₸. IBAN: '+ACC.KZT,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Ай сайынғы садақа уақыты','TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  try{await dl.save({filename:'ai-saiyn-sadaqa.ics',data:ics});m.textContent='Файлды ашып, күнтізбеге қосыңыз.'}catch(e){m.textContent=e&&e.code=='declined'?'Жүктеу тоқтатылды.':'Файлды сақтау мүмкін болмады.'}}
 
-/* әкімші: түскен өтінімдер */
-async function renderAdmin(){
- $('pbBg').innerHTML=img('report',1800);$('pbTitle').textContent='Түскен өтінімдер';$('pbText').textContent='Анкеталар, тапсырыстар және еске салғыштар. Бұл бетті тек қордың әкімшісі көреді.';
- $('pbCrumbs').innerHTML='<a href="#home">Басты бет</a> / Әкімші';$('side').innerHTML='<h4>Әкімші</h4><a href="#admin" class="on">Өтінімдер</a>'+help;
- $('content').innerHTML='<div class="blk"><p id="admMsg">Жүктелуде…</p><div style="overflow-x:auto" id="admT"></div></div>';
- const t=setTimeout(()=>{$('admMsg').textContent='Деректер жүктелмеді. Бетті кейінірек жаңартыңыз.'},10000);
- try{const db=await cuse('db');const u=await cuse('user');if(!db||!u||!(await u.canEdit())){clearTimeout(t);$('admMsg').textContent='Бұл бет тек әкімшіге арналған.';return}
-  const snap=await db.collection('requests').get();clearTimeout(t);const rows=[];
-  snap.docs.forEach(dc=>(dc.data().items||[]).forEach(it=>rows.push(it)));
-  rows.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  $('admMsg').textContent=rows.length?`Барлығы: ${rows.length}`:'Әзірге өтінім түскен жоқ.';
-  $('admT').innerHTML=rows.length?`<table class="adm"><tr><th>Уақыты</th><th>Түрі</th><th>Мәліметтер</th></tr>${rows.map(r=>`<tr><td>${esc(r.at)}</td><td><b>${esc(r.kind)}</b></td><td>${Object.entries(r.data||{}).map(([k,v])=>`${esc(k)}: <b>${esc(v)}</b>`).join('<br>')}</td></tr>`).join('')}</table>`:'';
- }catch(e){clearTimeout(t);$('admMsg').textContent='Деректерді оқу мүмкін болмады.'}}
-
-route();
+/* басқа */
+$('fNews').onsubmit=async e=>{e.preventDefault();const f=e.target,d=formData(f);const ok=await saveReq('Жаңалықтарға жазылу',d);if(ok){f.reset();toast('Жазылдыңыз! Рахмет.')}else toast('Жазылу мүмкін болмады. Кейінірек қайталап көріңіз.')};
+render();
