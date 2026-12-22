@@ -71,7 +71,8 @@ function renderNews(f){$('ngrid').innerHTML=byLabel(f).slice(0,4).map(newsCard).
 $('ntabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('ntabs').children].forEach(b=>b.classList.toggle('on',b==e.target));renderNews(e.target.dataset.f)};renderNews('all');
 
 const ACC={KZT:S.iban||''};
-function renderAcc(c){const cp=v=>`<button class="copy" data-copy="${esc(v)}">Көшіру</button>`;$('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span></div>`}
+function renderAcc(c){const cp=v=>`<button class="copy" data-copy="${esc(v)}">Көшіру</button>`;if(S.bank_demo){$('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН · IBAN · Банк</small>⏳ Деректемелер жақында жарияланады</span></div>`;return}
+ $('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span></div>`}
 renderAcc('KZT');
 document.querySelectorAll('[data-img]').forEach(el=>el.innerHTML=img(el.dataset.img,1000));
 
@@ -103,9 +104,9 @@ about:{t:'Қор туралы',p:'ҚМДБ «Уақып» корпоративт
  <blockquote class="hadith" style="margin-bottom:0">Қордың түпкі мұраты – бүгінгі жасалған игіліктің келешек ұрпаққа қызмет етуін қамтамасыз ету.</blockquote></div>
  <div class="blk"><h2>Қордың даму жолы</h2><div class="tl">${C('timeline').map(x=>`<div><b>${esc(x.year)} жыл – ${esc(x.title)}</b><p style="margin-top:4px">${esc(x.text).replace(/\n/g,'<br>')}</p></div>`).join('')}</div></div>
  <div class="blk" id="b-team"><h2>Қор басшылығы және командасы</h2><p>Суретті басып, өмірбаянымен танысыңыз.</p><div class="people">${TEAM.map((x,i)=>`<button class="person" onclick="personModal(${i})">${ava(x)}<b>${esc(x[0])}</b><small>${esc(x[1])}</small><span class="more">Өмірбаяны →</span></button>`).join('')}</div></div>
- <div class="blk" id="b-reps"><h2>Өңірлік өкілдіктер</h2><p>Қор Қазақстанның 20 өңірінде қызмет атқарады. Өңірлік өкілдер уақып пен «Уақыпнама» бойынша кеңес беріп, өтінім қабылдайды.</p>${repsHtml()}${demoNote('reps','Өкілдердің аты-жөні мен нөмірлері үлгі ретінде берілген.')}</div>
+ <div class="blk" id="b-reps"><h2>Өңірлік өкілдіктер</h2><p>Қор Қазақстанның 20 өңірінде қызмет атқарады. Өңірлік өкілдер уақып пен «Уақыпнама» бойынша кеңес беріп, өтінім қабылдайды.</p>${repsHtml()}<p class="note" style="margin-top:12px">Орталық кеңсе: <a href="tel:${TEL}">${esc(S.phone)}</a></p></div>
  <div class="blk" id="b-reports"><h2>Есептер</h2><p>Жылдық есептер, қорға уақып етілген мүліктер және жобалардың қорытындысы.</p>
- <h3 style="margin:18px 0 10px">Жылдық есептер</h3><div class="grid2">${C('reports').map(y=>`<div class="rep"><span class="pdf">PDF</span><div><b>${esc(y.title)}</b><br><small>PDF · жүктеп алу</small></div>${url(y.file)?`<a class="btn btn-line" href="${esc(url(y.file))}" target="_blank" rel="noopener" aria-label="${esc(y.title)}: жүктеп алу">↓</a>`:`<button class="btn btn-line" onclick="toast('Есеп файлы әлі жүктелмеген')">↓</button>`}</div>`).join('')}</div>
+ <h3 style="margin:18px 0 10px">Жылдық есептер</h3><div class="grid2">${C('reports').map(y=>`<div class="rep"><span class="pdf">PDF</span><div><b>${esc(y.title)}</b><br><small>PDF · жүктеп алу</small></div>${url(y.file)?`<a class="btn btn-line" href="${esc(url(y.file))}" target="_blank" rel="noopener" aria-label="${esc(y.title)}: жүктеп алу">↓</a>`:`<button class="btn btn-line" data-soon="report">↓</button>`}</div>`).join('')}</div>
  <h3 style="margin:22px 0 10px">Жобалар қорытындысы</h3><div class="grid3"><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_projects)}</h3><p>уақып жобасы</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_nama)}</h3><p>«Уақыпнама» серіктес кәсіпорны</p></div><div class="mini"><h3 style="font-size:2rem;color:var(--g6)">${esc(S.stat_regions)}</h3><p>өңірде қызмет</p></div></div>
  <p style="margin-top:16px"><a href="/waqf/#b-assets" class="btn btn-line">Уақып етілген мүліктер →</a></p></div>`},
 
@@ -218,14 +219,14 @@ contacts:{after(){bindForm('fMsg','Байланыс хаты')},t:'Байлан�
  <div class="blk"><h2>Өңірлік өкілдер</h2>${repsHtml()}</div>
  <div class="blk"><h2>Хат жазу</h2><form class="form" id="fMsg"><div class="row"><input name="Аты-жөні" required placeholder="Аты-жөніңіз"><input name="Телефон" required type="tel" placeholder="Телефон"></div><textarea name="Хабарлама" required placeholder="Хабарламаңыз"></textarea><button class="btn btn-gold" style="justify-self:start">Жіберу →</button></form></div>`},
 
-donate:{t:'Садақа беру',p:'Садақаның бағытын таңдау, төлем тәсілдері және қордың ресми деректемелері.',im:'hands',side:['Онлайн садақа','Төлем тәсілдері','Деректемелер'],html:()=>`
+donate:{t:'Садақа беру',p:'Садақаның бағытын таңдап, өтінім қалдырыңыз.',im:'hands',side:['Садақа өтінімі','Деректемелер'],html:()=>`
  <div class="dpage"><div class="blk" style="margin:0">
   <span class="lbl">1. Бағытты таңдаңыз</span><div class="dirs">${TYPES.map((t,i)=>`<label><input type="radio" name="dd" value="${esc(t[0])}"${i?'':' checked'}><span><i>${esc(t[1])}</i>${esc(t[0])}</span></label>`).join('')}</div>
   <span class="lbl">2. Соманы көрсетіңіз</span><div class="chips" id="dChips"><button>1 000</button><button class="on">5 000</button><button>10 000</button><button>50 000</button></div>
   <div class="add" style="margin-top:10px"><input type="number" id="dAmt" value="5000"><span>₸</span></div>
-  <span class="lbl">3. Төлем тәсілі</span><div class="pays dirs">${['Kaspi QR','Банк картасы','Банктік аударым'].map((p,i)=>`<label><input type="radio" name="pp"${i?'':' checked'}><span>${p}</span></label>`).join('')}</div>
+  <p class="note" style="margin-top:20px">⏳ Онлайн төлем жақында қосылады. Әзірге өтінім қалдырыңыз: қор мамандары хабарласып, төлем жолын айтады.</p>
   <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><button class="btn btn-line" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value)">🧺 Себетке қосу</button><button class="btn btn-gold" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value,1);checkout()">♥ Садақа беру</button></div>
- </div><div class="blk" style="margin:0"><h2>Ресми деректемелер</h2><div class="acc" id="acc2"></div>${S.bank_demo?'<p style="font-size:.8rem;color:var(--muted);margin-top:14px">* Деректемелер үлгі ретінде берілген.</p>':''}</div></div>`,
+ </div><div class="blk" style="margin:0"><h2>Ресми деректемелер</h2><div class="acc" id="acc2"></div></div></div>`,
  after(){$('acc2').innerHTML=$('acc').innerHTML;$('dChips').onclick=e=>{if(e.target.tagName!='BUTTON')return;[...$('dChips').children].forEach(b=>b.classList.toggle('on',b==e.target));$('dAmt').value=e.target.textContent.replace(/\s/g,'')}}},
 };
 
@@ -292,7 +293,7 @@ const cuse=n=>Promise.resolve(n==='downloads'?BROWSER_DL:null);
 const FUND_EMAIL=S.email||'waqf@muftyat.kz';
 /* ISLAM QUIZ сілтемелері: нақты сілтемелер келгенде осы жерге қойылады */
 const QUIZ_LINKS={gp:url(S.quiz_gp),as:url(S.quiz_as)};
-document.querySelectorAll('.store').forEach(a=>{const u=QUIZ_LINKS[a.dataset.store];if(u)a.href=u;else a.onclick=e=>{e.preventDefault();toast('Қосымша сілтемесі жақында қосылады')}});
+document.querySelectorAll('.store').forEach(a=>{const u=QUIZ_LINKS[a.dataset.store];if(u)a.href=u;else a.onclick=e=>{e.preventDefault();soon('quiz')}});
 const ASSETS=C('assets').map(a=>[a.title,a.region,a.size,a.kind,a.photo,a.price]);
 /* Уақыпнама алғандар: [кәсіп атауы, басшысы, кәсіп түрі, өңір, мекенжай, түс, логотип] */
 const NAMA=C('nama').map(b=>[b.title,b.head||'',b.kind||'',b.region||'',b.address||'',/^#[0-9a-f]{6}$/i.test(b.color)?b.color:'#0f6150',b.logo||'']);
@@ -326,7 +327,15 @@ function showRegion(i){
  pop.innerHTML=`<button class="x" aria-label="Жабу" onclick="this.parentNode.classList.remove('on')">×</button><h4>${esc(r[0])}</h4>`+(st.length?`<ul>${st.map(s=>`<li><span>${esc(s[1])}</span><b>${s[0]}</b></li>`).join('')}</ul>`:'<p class="note">Әзірге есеп жоқ</p>');
  const [x,y]=PX(r[1],r[2]);if(x>500){pop.style.left='auto';pop.style.right=(100-x/10+2.5)+'%'}else{pop.style.right='auto';pop.style.left=(x/10+2.5)+'%'}pop.style.top=Math.min(Math.max(y/5.6-18,2),48)+'%';pop.classList.add('on')}
 drawMap();
-const repsHtml=()=>`<div class="reps">${C('reps').map(r=>`<div class="rep-c"><div class="ph">${r.photo?img(r.photo,300):'👤'}</div><span class="rg">${esc(r.region)}</span><b>${esc(r.name)}</b><a href="tel:${telOf(r.phone)}">${esc(r.phone)}</a></div>`).join('')}</div>`;
+const repsHtml=()=>`<div class="reps">${C('reps').map(r=>`<div class="rep-c"><div class="ph">${r.photo?img(r.photo,300):'👤'}</div><span class="rg">${esc(r.region)}</span>${r.demo?'<small class="muted">⏳ Өкіл байланысы жақында қосылады</small>':`<b>${esc(r.name)}</b><a href="tel:${telOf(r.phone)}">${esc(r.phone)}</a>`}</div>`).join('')}</div>`;
+
+/* әзірге дайын емес мүмкіндіктер: түсінікті хабарлама */
+const PAY=false; /* онлайн төлем қосылғанда true: төлемнен кейін сертификат беріледі */
+const SOON={ru:['Русская версия','Сайттың орысша нұсқасы дайындалуда.<br>Русская версия сайта готовится и скоро появится.'],en:['English version','Сайттың ағылшынша нұсқасы дайындалуда.<br>The English version is coming soon.'],
+ privacy:['Құпиялылық саясаты','Құжат дайындалуда және жақында осы жерде жарияланады.'],terms:['Пайдалану шарттары','Құжат дайындалуда және жақында осы жерде жарияланады.'],
+ report:['Жылдық есеп','Есеп файлы дайындалуда және жақында осы жерде жарияланады.'],quiz:['Islam Quiz','Қосымшаны жүктеу сілтемесі жақында қосылады.']};
+const soon=k=>modal(`<div class="ok"><div class="big">⏳</div><h2>${SOON[k][0]}</h2><p class="sub">${SOON[k][1]}</p><button type="button" class="btn btn-green" onclick="closeModal()">Түсінікті</button></div>`);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-soon]');if(b)soon(b.dataset.soon)});
 
 /* modal */
 function modal(html){$('mbody').innerHTML=html;$('mov').classList.add('on');$('mov').scrollTop=0}
@@ -359,12 +368,16 @@ function checkout(){
   <label class="f">Телефон нөміріңіз *<input name="Телефон" type="tel" required placeholder="+7 (___) ___-__-__"></label>
   <div class="row"><label class="f">Қала / өңір *<select name="Қала" required><option value="">Таңдаңыз</option>${cities()}</select></label>
   <label class="f">Мешіт атауы${hasQ?' *':''}<input name="Мешіт" ${hasQ?'required':''} placeholder="мысалы, «Нұр» мешіті"></label></div>
-  <label class="f">Төлем тәсілі<select name="Төлем"><option>Kaspi QR</option><option>Банк картасы</option><option>Банктік аударым</option></select></label>
-  <button class="btn btn-gold">Төлеу · ${fmt(tot)}</button>
-  <p class="note">Бұл нұсқада төлем жүйесі әлі қосылмаған: батырма төлемнен кейінгі қадамды көрсетеді.</p></form>`);
+  <button class="btn btn-gold">Өтінім жіберу · ${fmt(tot)}</button>
+  <p class="note">⏳ Онлайн төлем жақында қосылады. Өтінімнен кейін қор мамандары хабарласып, төлем жолын айтады.</p></form>`);
  $('fOrder').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);const items=cart.map(c=>({...c}));
   d['Себет']=items.map(c=>c.name+(c.qty>1?' × '+c.qty:'')+' - '+fmt(c.amt)).join('; ');d['Барлығы']=fmt(tot);
-  await saveReq('Тапсырыс',d);cart=[];renderCart();paid(d,items)}}
+  const ok=await saveReq('Тапсырыс',d);cart=[];renderCart();if(PAY)paid(d,items);else ordered(d,items,ok)}}
+function ordered(d,items,ok){const q=items.some(c=>c.name.includes('Құран'));
+ modal(`<div class="ok"><div class="big">🤲</div><h2>${ok?'Өтініміңіз қабылданды':'Өтінімді поштамен жіберіңіз'}</h2><p class="sub">${ok?`Қор мамандары ${esc(d['Телефон'])} нөміріне хабарласып, төлем жолын айтады.`:'Сервермен байланыс болмады. Төмендегі батырма арқылы өтінімді қордың поштасына жіберіңіз.'}</p>
+ <div class="sum" style="text-align:left">${items.map(c=>`<div><span>${esc(c.name)}${c.qty>1?' × '+c.qty:''}</span><b>${fmt(c.amt)}</b></div>`).join('')}<div class="tt"><span>Барлығы</span><span>${esc(d['Барлығы'])}</span></div></div>
+ ${q?'<p class="note">📜 Құран уақып сертификаты төлем расталғаннан кейін беріледі.</p>':''}
+ ${ok?'':`<p style="margin-top:14px"><a class="btn btn-green" href="${esc(mailLink('Тапсырыс',d))}">✉ Поштамен жіберу</a></p>`}</div>`)}
 function paid(d,items){
  const q=items.filter(c=>c.name.includes('Құран'));const n=q.reduce((s,c)=>s+(c.qty||1),0);
  const now=new Date();window._cert={name:d['Аты-жөні'],city:d['Қала'],mosque:d['Мешіт']||'',n,date:now.toLocaleDateString('ru-RU'),time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};window._certC=null;
@@ -424,8 +437,8 @@ $('bell').onclick=()=>{
   <div class="row"><label class="f">Бағыт<select name="Бағыт">${TYPES.map(t=>`<option>${esc(t[0])}</option>`).join('')}</select></label><label class="f">Ай сайынғы сома, ₸<input name="Сома" type="number" min="100" value="5000"></label></div>
   <div class="row"><label class="f">Айдың қай күні еске салу *<select name="Күні" required>${Array.from({length:28},(_,i)=>`<option${i==0?' selected':''}>${i+1}</option>`).join('')}</select></label>
   <label class="f">Сіздің банкіңіз<select name="Банк"><option>Kaspi Bank</option><option>Halyk Bank</option><option>Freedom Bank</option><option>Forte Bank</option><option>Басқа банк</option></select></label></div>
-  <div class="sum"><div><span>Алушы</span><b>${esc(S.recipient)}</b></div><div><span>БСН</span><b>${esc(S.bin)}</b></div><div><span>IBAN (KZT)</span><b>${ACC.KZT}</b></div><div><span>Банк · БСК</span><b>${esc(S.bank)} · ${esc(S.bik)}</b></div></div>
-  <p class="note">Қауіпсіздік үшін сайт карта нөмірін, CVV немесе банк құпия сөзін сұрамайды. Ай сайынғы аударымды өз банкіңіздің қосымшасында «Автотөлем» арқылы жоғарыдағы деректемелерге баптай аласыз.</p>
+  <div class="sum"><div><span>Алушы</span><b>${esc(S.recipient)}</b></div>${S.bank_demo?'<div><span>Деректемелер</span><b>⏳ жақында жарияланады</b></div>':`<div><span>БСН</span><b>${esc(S.bin)}</b></div><div><span>IBAN (KZT)</span><b>${esc(ACC.KZT)}</b></div><div><span>Банк · БСК</span><b>${esc(S.bank)} · ${esc(S.bik)}</b></div>`}</div>
+  <p class="note">Қауіпсіздік үшін сайт карта нөмірін, CVV немесе банк құпия сөзін сұрамайды. Ай сайынғы аударымды өз банкіңіздің қосымшасында «Автотөлем» арқылы ${S.bank_demo?'қор деректемелері жарияланғаннан кейін':'жоғарыдағы деректемелерге'} баптай аласыз.</p>
   <button class="btn btn-gold">🔔 Еске салғышты қосу</button></form>`);
  $('fRem').onsubmit=async e=>{e.preventDefault();const d=formData(e.target);await saveReq('Ай сайынғы еске салғыш',d);
   modal(`<div class="ok"><div class="big">🔔</div><h2>Еске салғыш дайын</h2><p class="sub">Телефоныңыздың күнтізбесіне қосыңыз: әр айдың ${esc(d['Күні'])}-күні сағат 10:00-де «${esc(d['Бағыт'])} - ${fmt(d['Сома']||0)}» деп еске салады.</p>
@@ -436,7 +449,7 @@ async function saveIcs(d){
  const now=new Date(),day=+d['Күні']||1;let st=new Date(now.getFullYear(),now.getMonth(),day,10,0);if(st<now)st=new Date(now.getFullYear(),now.getMonth()+1,day,10,0);
  const p=n=>String(n).padStart(2,'0'),dt=t=>`${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}T${p(t.getHours())}${p(t.getMinutes())}00`;
  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Uaqyp//KZ','BEGIN:VEVENT','UID:'+Date.now()+'@uaqyp','DTSTAMP:'+dt(now),'DTSTART:'+dt(st),'DURATION:PT15M','RRULE:FREQ=MONTHLY;BYMONTHDAY='+day,
-  'SUMMARY:Ай сайынғы садақа - «Уақып» қоры','DESCRIPTION:'+(d['Бағыт']||'')+' - '+(d['Сома']||'')+' ₸. IBAN: '+ACC.KZT,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Ай сайынғы садақа уақыты','TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  'SUMMARY:Ай сайынғы садақа - «Уақып» қоры','DESCRIPTION:'+(d['Бағыт']||'')+' - '+(d['Сома']||'')+' ₸'+(S.bank_demo?'':'. IBAN: '+ACC.KZT),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Ай сайынғы садақа уақыты','TRIGGER:-PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
  try{await dl.save({filename:'ai-saiyn-sadaqa.ics',data:ics});m.textContent='Файлды ашып, күнтізбеге қосыңыз.'}catch(e){m.textContent=e&&e.code=='declined'?'Жүктеу тоқтатылды.':'Файлды сақтау мүмкін болмады.'}}
 
 /* басқа */

@@ -530,3 +530,6 @@ a.wq-c:hover{box-shadow:var(--sh);transform:translateY(-4px)}
 @media(max-width:640px){.article .cover{height:240px}}
 /* на телефоне сначала сама публикация, список остальных - под ней */
 @media(max-width:980px){#p-inner.single .inner{display:flex;flex-direction:column}#p-inner.single .side{order:2;position:static;width:100%}#p-inner.single .content{width:100%}}
+/* кнопки-заглушки в строке языков и подвале */
+.langs button,.fbot button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+.langs button{margin:0 0 0 10px;font-weight:700}.fbot button:hover{text-decoration:underline}
