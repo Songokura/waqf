@@ -532,4 +532,8 @@ a.wq-c:hover{box-shadow:var(--sh);transform:translateY(-4px)}
 @media(max-width:980px){#p-inner.single .inner{display:flex;flex-direction:column}#p-inner.single .side{order:2;position:static;width:100%}#p-inner.single .content{width:100%}}
 /* кнопки-заглушки в строке языков и подвале */
 .langs button,.fbot button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
-.langs button{margin:0 0 0 10px;font-weight:700}.fbot button:hover{text-decoration:underline}
+.fbot button:hover{text-decoration:underline}
+.ex:lang(ru):before{content:"💡 Пример: "}.ex:lang(en):before{content:"💡 Example: "}
+/* орыс мәтіні ұзынырақ: телефонда баннер тақырыбы мен қадамдар кішірейеді */
+.steps h3:lang(ru),.steps h3:lang(en){font-size:.98rem}.steps :lang(ru),.steps :lang(en){overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:480px){.slide h1:lang(ru){font-size:1.95rem;margin-bottom:12px}.slide p:lang(ru){margin-bottom:20px;font-size:1rem}}
