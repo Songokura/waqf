@@ -1,14 +1,14 @@
 const IMG={mosque:'photo-1564769625905-50e93615e769',mosque2:'photo-1542816417-0983c9c9ad53',kids:'photo-1488521787991-ed7bbaae773c',quran:'img/quran-project.jpg',school:'photo-1503676260728-1c00da094a0b',hands:'photo-1532629345422-7515f3d16bb6',help:'photo-1593113598332-cd288d649433',water:'img/water.webp',team:'photo-1559027615-cd4628902d4a',volunteer:'photo-1469571486292-0ba58a3f068b',books:'img/book-light.webp',biz:'photo-1521791136064-7986c2920216',report:'photo-1554224155-6726b3ff858f',mic:'photo-1590602847861-f357a9332bbc',steppe:'photo-1500382017468-9049fed747ef',lamp:'photo-1519817650390-64a93db51149',city:'photo-1519817650390-64a93db51149',vr:'photo-1593508512255-86ab42a8e620',watch:'photo-1523275335684-37898b6baf30',meat:'img/meat.webp',led:'',phone:'photo-1512941937669-90a1b58e7e9c',shop:'photo-1604719312566-8912e9227c6a',clothes:'photo-1445205170230-053b83016050',game:'photo-1503454537195-1dcabb73ffb9',forum:'photo-1540575467063-178a50c2df87',bottle:'photo-1548839140-29a749e1cf4d',prayer:'img/namaz-real.webp',namaz2:'img/namaz-road.webp',namaz3:'img/namaz-side.webp',bookdark:'img/book-dark.webp',bookcover:'img/book-cover.webp',bookevent:'img/waqf-book.jpg',waqfnama:'img/hero-waqfnama.jpg',cert:'img/quran-cert.jpg'};
 const D=window.WAQF||{},C=n=>(D.items&&D.items[n])||[],S=D.settings||{};
 /* тіл: қазақша мәтін - кілт, аудармасы /lang/<тіл>.js файлында (WAQF_TR); мәтіндер мен атрибуттар бетке шыққан сәтте аударылады */
-const LANG=D.lang||'kk',DIC=window.WAQF_TR||{},PRE=LANG=='kk'?'':'/'+LANG;
+const LANG=D.lang||'kk',DIC=Object.assign({},window.WAQF_TR,D.ov),TRON=(D.lang||'kk')!='kk'||Object.keys(DIC).length>0,PRE=LANG=='kk'?'':'/'+LANG;
 const T=(s,...a)=>{let r=Object.hasOwn(DIC,s)?DIC[s]:s;a.forEach((v,i)=>{r=r.split('{'+i+'}').join(v)});return r};
-function tr(root){if(LANG=='kk'||!root)return;const w=document.createTreeWalker(root,5);let n=root;do{
+function tr(root){if(!TRON||!root)return;const w=document.createTreeWalker(root,5);let n=root;do{
   if(n.nodeType==3){const k=n.data.replace(/\s+/g,' ').trim();if(k&&Object.hasOwn(DIC,k)&&!/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode&&n.parentNode.nodeName)){const p=n.parentNode;if(p&&p.nodeName=='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',k);n.data=n.data.replace(/\S[\s\S]*\S|\S/,()=>DIC[k])}}
   else if(n.nodeType==1){for(const a of ['placeholder','aria-label','alt','title']){const v=n.getAttribute(a);if(v&&Object.hasOwn(DIC,v))n.setAttribute(a,DIC[v])}
    if(n.nodeName=='A'&&!n.dataset.lang){const h=n.getAttribute('href')||'';if(/^\/(?!\/|(?:ru|en|m|img|admin)(?:\/|$))/.test(h))n.setAttribute('href',PRE+h)}}
  }while(n=w.nextNode())}
-if(LANG!='kk')new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(tr))).observe(document.body,{childList:true,subtree:true});
+if(TRON)new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(tr))).observe(document.body,{childList:true,subtree:true});
 document.querySelectorAll('[data-lang]').forEach(a=>a.addEventListener('click',()=>{a.href=a.getAttribute('href').split('#')[0]+location.hash}));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const url=v=>{v=String(v||'').trim();return /^(https?:\/\/|\/(?!\/)|#)/i.test(v)?v:''};
@@ -58,6 +58,8 @@ let si=0,st;function go(n){const sl=document.querySelectorAll('.slide'),d=docume
 $('sPrev').onclick=()=>go(si-1);$('sNext').onclick=()=>go(si+1);document.querySelector('.s-dots').onclick=e=>e.target.dataset.i&&go(+e.target.dataset.i);go(0);
 
 $('qType').innerHTML=TYPES.map(t=>`<option value="${esc(t[3])}">${esc(t[0])}</option>`).join('');
+const AMT=(v,d)=>{const a=String(v||'').split(',').map(x=>+x.replace(/\D/g,'')).filter(x=>x>=100).slice(0,6);return a.length?a:d},chips=a=>a.map((x,i)=>`<button type="button"${i==Math.min(1,a.length-1)?' class="on"':''}>${x.toLocaleString('ru-RU')}</button>`).join('');
+{const a=AMT(S.amounts_quick,[2000,5000,10000,25000]);$('qChips').innerHTML=chips(a);$('qAmt').value=a[Math.min(1,a.length-1)]}
 $('qChips').onclick=e=>{if(e.target.tagName!='BUTTON')return;[...$('qChips').children].forEach(b=>b.classList.toggle('on',b==e.target));$('qAmt').value=e.target.textContent.replace(/\s/g,'')};
 function quickAdd(pay){addCart($('qType').value,$('qAmt').value,pay);if(pay&&cart.length)checkout()}
 
@@ -86,7 +88,8 @@ const ACC={KZT:S.iban||''};
 function renderAcc(c){const cp=v=>`<button class="copy" data-copy="${esc(v)}">Көшіру</button>`;if(S.bank_demo){$('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН · IBAN · Банк</small>⏳ Деректемелер жақында жарияланады</span></div>`;return}
  $('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span></div>`}
 renderAcc('KZT');
-document.querySelectorAll('[data-img]').forEach(el=>el.innerHTML=img(el.dataset.img,1000));
+const SLOT=Object.fromEntries(C('images').map(x=>[x.key,x.image]));
+document.querySelectorAll('[data-img]').forEach(el=>el.innerHTML=img(SLOT[el.dataset.img]||el.dataset.img,1000));
 
 /* ---------- inner pages ---------- */
 const help=`<div class="help"><b>Көмек керек пе?</b>Қор мамандары кеңес береді.<br><a href="tel:${TEL}" style="color:var(--g6);font-weight:800">☎ ${esc(S.phone)}</a></div>`;
@@ -227,15 +230,15 @@ media:{t:'Медиа',p:'ҚМДБ «Уақып» корпоративтік қа
   document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const G=C('gallery'),g=G[+b.dataset.g];if(g.video)return modal(`<h2>${esc(g.caption||'Бейне')}</h2>${embed(g.video)}`);const im=G.filter(x=>!x.video);album(T('Фотогалерея'),im.map(x=>x.image),im.indexOf(g))})}},
 
 contacts:{after(){bindForm('fMsg','Байланыс хаты')},t:'Байланыс',p:'Орталық кеңсенің мекенжайы, телефон, WhatsApp және өңірлік өкілдердің байланыс деректері.',im:'city',side:['Орталық кеңсе','Өңірлік өкілдер','Хат жазу'],html:()=>`
- <div class="blk"><h2>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</h2><p class="muted">Орталық кеңсе</p><div class="grid2"><div class="mini"><div class="ic">📍</div><h3>Мекенжай</h3><p>${esc(S.address)}</p></div><div class="mini"><div class="ic">☎</div><h3>Телефон</h3><p><a href="tel:${TEL}" style="color:var(--g7);font-weight:700">${esc(S.phone)}</a></p></div><div class="mini"><div class="ic">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/${WA}" target="_blank" rel="noopener" style="color:var(--g7);font-weight:700">${esc(S.whatsapp)}</a></p></div><div class="mini"><div class="ic">✉</div><h3>Электрондық пошта</h3><p><a href="mailto:${esc(S.email)}" style="color:var(--g7);font-weight:700">${esc(S.email)}</a></p></div></div><div class="wide-img ph" style="margin-top:20px">${img('city',1200)}</div></div>
+ <div class="blk"><h2>ҚМДБ «Уақып» корпоративтік қайырымдылық қоры</h2><p class="muted">Орталық кеңсе</p><div class="grid2"><div class="mini"><div class="ic">📍</div><h3>Мекенжай</h3><p>${esc(S.address)}</p></div><div class="mini"><div class="ic">☎</div><h3>Телефон</h3><p><a href="tel:${TEL}" style="color:var(--g7);font-weight:700">${esc(S.phone)}</a></p></div><div class="mini"><div class="ic">💬</div><h3>WhatsApp</h3><p><a href="https://wa.me/${WA}" target="_blank" rel="noopener" style="color:var(--g7);font-weight:700">${esc(S.whatsapp)}</a></p></div><div class="mini"><div class="ic">✉</div><h3>Электрондық пошта</h3><p><a href="mailto:${esc(S.email)}" style="color:var(--g7);font-weight:700">${esc(S.email)}</a></p></div></div><div class="wide-img ph" style="margin-top:20px">${img(SLOT.city||'city',1200)}</div></div>
  <div class="blk"><h2>Өңірлік өкілдер</h2>${repsHtml()}</div>
  <div class="blk"><h2>Хат жазу</h2><form class="form" id="fMsg"><div class="row"><input name="Аты-жөні" required placeholder="Аты-жөніңіз"><input name="Телефон" required type="tel" placeholder="Телефон"></div><textarea name="Хабарлама" required placeholder="Хабарламаңыз"></textarea><button class="btn btn-gold" style="justify-self:start">Жіберу →</button></form></div>`},
 
 donate:{t:'Садақа беру',p:'Садақаның бағытын таңдап, өтінім қалдырыңыз.',im:'hands',side:['Садақа өтінімі','Деректемелер'],html:()=>`
  <div class="dpage"><div class="blk" style="margin:0">
   <span class="lbl">1. Бағытты таңдаңыз</span><div class="dirs">${TYPES.map((t,i)=>`<label><input type="radio" name="dd" value="${esc(t[3])}"${i?'':' checked'}><span><i>${esc(t[1])}</i>${esc(t[0])}</span></label>`).join('')}</div>
-  <span class="lbl">2. Соманы көрсетіңіз</span><div class="chips" id="dChips"><button>1 000</button><button class="on">5 000</button><button>10 000</button><button>50 000</button></div>
-  <div class="add" style="margin-top:10px"><input type="number" id="dAmt" value="5000"><span>₸</span></div>
+  <span class="lbl">2. Соманы көрсетіңіз</span><div class="chips" id="dChips">${chips(AMT(S.amounts_donate,[1000,5000,10000,50000]))}</div>
+  <div class="add" style="margin-top:10px"><input type="number" id="dAmt" value="${(a=>a[Math.min(1,a.length-1)])(AMT(S.amounts_donate,[1000,5000,10000,50000]))}"><span>₸</span></div>
   <p class="note" style="margin-top:20px">⏳ Онлайн төлем жақында қосылады. Әзірге өтінім қалдырыңыз: қор мамандары хабарласып, төлем жолын айтады.</p>
   <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><button class="btn btn-line" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value)">🧺 Себетке қосу</button><button class="btn btn-gold" onclick="addCart(document.querySelector('[name=dd]:checked').value,$('dAmt').value,1);checkout()">♥ Садақа беру</button></div>
  </div><div class="blk" style="margin:0"><h2>Ресми деректемелер</h2><div class="acc" id="acc2"></div></div></div>`,
@@ -259,7 +262,9 @@ function projPage(p){return {t:p.title,p:p.category,im:p.cover,side:PROJ.map(x=>
  <article class="blk article"><span class="kicker">${esc(p.category)}</span><h2>${esc(p.title)}</h2><div class="cover ph">${img(p.cover,1400)}</div>
  <p class="lead">${esc(p.text)}</p><div class="rich">${p.body||''}</div>${pics(p.gallery)}${priceTag(p)}
  <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a href="/projects/" class="btn btn-line">← Барлық жобалар</a>${shareBtn}${addBtn(p.kk||p.title,p.price||10000,'♥ Қолдау көрсету','btn btn-gold')}</div></article>`,after(){bindPics(p.gallery||[],p.title);bindShare(p.title)}}}
-function listPage(type){const k=KIND[type],all=MEDIA.filter(m=>m.type==type);let n=12;return {t:k.many,p:k.text,im:'mic',side:MSIDE,on:k.many,crumb:`<a href="/media/">Медиа</a> / ${T(k.many)}`,html:()=>`<div class="blk"><div class="grid3" id="lgrid"></div><p style="text-align:center;margin-top:22px"><button class="btn btn-line" id="lmore">Тағы көрсету</button></p></div>`,
+const PG=Object.fromEntries(C('pages').map(x=>[x.key,x]));
+for(const k in PAGES){const x=PG[k];if(x)Object.assign(PAGES[k],{t:x.title||PAGES[k].t,p:x.subtitle||PAGES[k].p,im:x.image||PAGES[k].im})}
+function listPage(type){const k=KIND[type],x=PG[k.path.replace(/\//g,'')]||{},all=MEDIA.filter(m=>m.type==type);let n=12;return {t:x.title||k.many,p:x.subtitle||k.text,im:x.image||'mic',side:MSIDE,on:k.many,crumb:`<a href="/media/">Медиа</a> / ${T(k.many)}`,html:()=>`<div class="blk"><div class="grid3" id="lgrid"></div><p style="text-align:center;margin-top:22px"><button class="btn btn-line" id="lmore">Тағы көрсету</button></p></div>`,
  after(){const r=()=>{$('lgrid').innerHTML=all.slice(0,n).map(newsCard).join('')||'<p class="muted">Әзірге материал жоқ.</p>';$('lmore').style.display=all.length>n?'':'none'};$('lmore').onclick=()=>{n+=12;r()};r()}}}
 const IDS={about:{1:'b-goal',2:'b-path'},waqf:{1:'b-types',2:'b-what',3:'b-how'},waqfnama:{2:'b-plaque',4:'b-terms',6:'b-join'},media:{2:'b-gallery'}};
 const TXT=Object.fromEntries(C('texts').map(t=>[t.key,t.html]));
@@ -294,6 +299,7 @@ $('burger').onclick=()=>$('menu').classList.toggle('open');
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=+e.target.dataset.c;let s=0;const t=setInterval(()=>{s+=Math.ceil(n/50);if(s>=n){s=n;clearInterval(t)}e.target.textContent=s.toLocaleString('ru-RU')+(n>=100?'+':'')},25);io.unobserve(e.target)}),{threshold:.5});
 document.querySelectorAll('[data-c]').forEach(el=>{const v=+S['stat_'+el.dataset.stat];if(v)el.dataset.c=v;io.observe(el)});
+if(+S.stat_since)$('since').textContent=S.stat_since;
 $('soc').innerHTML=SOC.map(x=>`<a href="${esc(x[2])}" target="_blank" rel="noopener" aria-label="${x[0]}">${x[1]}</a>`).join('');
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400);return false}
