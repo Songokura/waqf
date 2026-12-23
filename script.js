@@ -86,7 +86,7 @@ $('ntabs').onclick=e=>{if(!e.target.dataset.f)return;[...$('ntabs').children].fo
 
 const ACC={KZT:S.iban||''};
 function renderAcc(c){const cp=v=>`<button class="copy" data-copy="${esc(v)}">Көшіру</button>`;if(S.bank_demo){$('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН · IBAN · Банк</small>⏳ Деректемелер жақында жарияланады</span></div>`;return}
- $('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span></div>`}
+ $('acc').innerHTML=`<div><span><small>Алушы</small>${esc(S.recipient)}</span></div><div><span><small>БСН</small>${esc(S.bin)}</span>${cp(S.bin)}</div><div><span><small>ЖСК / IBAN (KZT)</small>${esc(ACC[c])}</span>${cp(ACC[c].replace(/\s/g,''))}</div><div><span><small>Банк · БСК</small>${esc(S.bank)} · ${esc(S.bik)}</span>${cp(S.bik)}</div>${S.kbe?`<div><span><small>КБе</small>${esc(S.kbe)}</span>${cp(S.kbe)}</div>`:''}`}
 renderAcc('KZT');
 const SLOT=Object.fromEntries(C('images').map(x=>[x.key,x.image]));
 document.querySelectorAll('[data-img]').forEach(el=>el.innerHTML=img(SLOT[el.dataset.img]||el.dataset.img,1000));
@@ -473,7 +473,7 @@ function monthly(){
   <div class="row"><label class="f">Бағыт<select name="Бағыт">${TYPES.map(t=>`<option value="${esc(t[3])}">${esc(t[0])}</option>`).join('')}</select></label><label class="f">Ай сайынғы сома, ₸<input name="Сома" type="number" min="100" value="5000"></label></div>
   <div class="row"><label class="f">Айдың қай күні еске салу *<select name="Күні" required>${Array.from({length:28},(_,i)=>`<option${i==0?' selected':''}>${i+1}</option>`).join('')}</select></label>
   <label class="f">Сіздің банкіңіз<select name="Банк"><option>Kaspi Bank</option><option>Halyk Bank</option><option>Freedom Bank</option><option>Forte Bank</option><option>Басқа банк</option></select></label></div>
-  <div class="sum"><div><span>Алушы</span><b>${esc(S.recipient)}</b></div>${S.bank_demo?'<div><span>Деректемелер</span><b>⏳ жақында жарияланады</b></div>':`<div><span>БСН</span><b>${esc(S.bin)}</b></div><div><span>IBAN (KZT)</span><b>${esc(ACC.KZT)}</b></div><div><span>Банк · БСК</span><b>${esc(S.bank)} · ${esc(S.bik)}</b></div>`}</div>
+  <div class="sum"><div><span>Алушы</span><b>${esc(S.recipient)}</b></div>${S.bank_demo?'<div><span>Деректемелер</span><b>⏳ жақында жарияланады</b></div>':`<div><span>БСН</span><b>${esc(S.bin)}</b></div><div><span>IBAN (KZT)</span><b>${esc(ACC.KZT)}</b></div><div><span>Банк · БСК</span><b>${esc(S.bank)} · ${esc(S.bik)}</b></div>${S.kbe?`<div><span>КБе</span><b>${esc(S.kbe)}</b></div>`:''}`}</div>
   <p class="note">${S.bank_demo?'Қауіпсіздік үшін сайт карта нөмірін, CVV немесе банк құпия сөзін сұрамайды. Ай сайынғы аударымды өз банкіңіздің қосымшасында «Автотөлем» арқылы қор деректемелері жарияланғаннан кейін баптай аласыз.':'Қауіпсіздік үшін сайт карта нөмірін, CVV немесе банк құпия сөзін сұрамайды. Ай сайынғы аударымды өз банкіңіздің қосымшасында «Автотөлем» арқылы жоғарыдағы деректемелерге баптай аласыз.'}</p>
   <button class="btn btn-gold">🔔 Еске салғышты қосу</button></form>`);
  $('fRem').onsubmit=async e=>{e.preventDefault();const f=e.target,d=formData(f),b=f.querySelector('.btn');b.disabled=true;
